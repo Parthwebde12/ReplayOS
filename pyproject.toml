@@ -38,6 +38,7 @@ replayos-sdk = { workspace = true }
 replayos-cli = { workspace = true }
 
 [tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
 testpaths = [
     "packages/core/tests",
     "packages/storage/tests",
@@ -63,3 +64,7 @@ python_version = "3.12"
 warn_return_any = true
 warn_unused_ignores = true
 disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["core", "core.*"]
+strict = true

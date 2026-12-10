@@ -27,7 +27,7 @@ Check items off as they land.
 
 - [x] **01 `chore: initialize repository`**: `.gitignore` (local DBs, `.env`, caches, traces), `LICENSE` (Apache-2.0), minimal `README.md` with name, tagline, and placeholder quickstart.
 - [x] **02 `chore: set up python workspace`**: root `pyproject.toml` with uv workspace, `packages/` directories with empty package skeletons (`core`, `storage`, `collector`, `sdk-python`, `cli`). `uv sync` works.
-- [ ] **03 `chore: add lint, type check, and test tooling`**: ruff, mypy (strict for `core`), pytest config, one trivial passing test per package.
+- [x] **03 `chore: add lint, type check, and test tooling`**: ruff, mypy (strict for `core`), pytest config, one trivial passing test per package.
 - [ ] **04 `ci: add github actions workflow`**: runs `ruff`, `mypy`, `pytest` on push and PR.
 
 #### B. Schema (`packages/core`)
