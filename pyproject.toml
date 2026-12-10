@@ -1,0 +1,65 @@
+[project]
+name = "replayos"
+version = "0.1.0"
+description = "ReplayOS — Open-source AI Agent Debugging & Replay Toolkit"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "replayos-core",
+    "replayos-storage",
+    "replayos-collector",
+    "replayos-sdk",
+    "replayos-cli",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0,<9.0",
+    "pytest-asyncio>=0.24.0,<1.0",
+    "ruff>=0.9.0,<1.0",
+    "mypy>=1.11.0,<2.0",
+]
+
+[tool.uv.workspace]
+members = [
+    "packages/core",
+    "packages/storage",
+    "packages/collector",
+    "packages/sdk-python",
+    "packages/cli",
+]
+
+[tool.uv.sources]
+replayos-core = { workspace = true }
+replayos-storage = { workspace = true }
+replayos-collector = { workspace = true }
+replayos-sdk = { workspace = true }
+replayos-cli = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = [
+    "packages/core/tests",
+    "packages/storage/tests",
+    "packages/collector/tests",
+    "packages/sdk-python/tests",
+    "packages/cli/tests",
+    "tests",
+]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true

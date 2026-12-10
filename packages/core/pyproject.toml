@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "replayos-core"
+version = "0.1.0"
+description = "ReplayOS core schemas, redaction, and shared logic"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.9.0,<3.0",
+]
+
+[tool.setuptools]
+packages = ["core", "core.redaction"]
+
+[tool.setuptools.package-dir]
+"core" = "."

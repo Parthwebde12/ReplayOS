@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "replayos-storage"
+version = "0.1.0"
+description = "ReplayOS storage models, migrations, and queries"
+requires-python = ">=3.12"
+dependencies = [
+    "replayos-core",
+    "SQLAlchemy>=2.0.29,<3.0",
+    "alembic>=1.13.0,<2.0",
+]
+
+[tool.setuptools]
+packages = ["storage"]
+
+[tool.setuptools.package-dir]
+"storage" = "."
