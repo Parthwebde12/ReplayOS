@@ -6,17 +6,21 @@ from dataclasses import dataclass
 from typing import Literal
 
 from core import Event, Trace
+from replay.live import LiveReplayPlan, LiveToolPreview, prepare_live_replay
 from replay.mock import Divergence, MockReplayer, MockReplayResult
 
 ReplayMode = Literal["inspect", "mock", "live"]
 
 __all__ = [
     "Divergence",
+    "LiveReplayPlan",
+    "LiveToolPreview",
     "MockReplayResult",
     "MockReplayer",
     "ReplayMode",
     "ReplayStep",
     "inspect_trace",
+    "prepare_live_replay",
 ]
 
 

@@ -13,7 +13,7 @@ Work **one milestone (`M*`) at a time**. After each milestone, `uv run pytest`, 
 - [x] **M3 `sdk-python`, `cli` & E2E test**: Batched SDK with client-side redaction & failure safety; CLI (`replayos serve`, `traces list`, `traces show`, `traces delete --yes`); simulated fake-agent E2E redaction test + `README.md` quickstart.
 
 ## Day 2 — Replay, Comparison & Git File Diffs
-- [ ] **M4 `replay` engine**: `inspect` mode (step-through) and `mock` mode (re-run against recorded tool outputs, report arg/name divergences; never auto-execute real tools); gated `live` mode skeleton (explicit per-run approval + allowlist + dry-run preview) + tests.
+- [x] **M4 `replay` engine**: `inspect` mode (step-through) and `mock` mode (re-run against recorded tool outputs, report arg/name divergences; never auto-execute real tools); gated `live` mode skeleton (explicit per-run approval + allowlist + dry-run preview) + tests.
 - [ ] **M5 `compare` engine & CLI**: LCS alignment on `(tool_name, normalized_args)`, output/error diff blocks, `replayos replay` and `replayos compare` CLI commands + tests.
 - [ ] **M6 Git file-change tracking & retention**: Capture before/after `git diff` at tool-call boundaries (withholding `.env*`, `*.pem`, `*.key`, `id_*` contents) and `replayos traces prune --older-than` + tests.
 
