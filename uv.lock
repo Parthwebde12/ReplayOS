@@ -12,6 +12,7 @@ members = [
     "replayos-cli",
     "replayos-collector",
     "replayos-core",
+    "replayos-replay",
     "replayos-sdk",
     "replayos-storage",
 ]
@@ -809,6 +810,7 @@ dependencies = [
     { name = "replayos-cli" },
     { name = "replayos-collector" },
     { name = "replayos-core" },
+    { name = "replayos-replay" },
     { name = "replayos-sdk" },
     { name = "replayos-storage" },
 ]
@@ -826,6 +828,7 @@ requires-dist = [
     { name = "replayos-cli", editable = "packages/cli" },
     { name = "replayos-collector", editable = "packages/collector" },
     { name = "replayos-core", editable = "packages/core" },
+    { name = "replayos-replay", editable = "packages/replay" },
     { name = "replayos-sdk", editable = "packages/sdk-python" },
     { name = "replayos-storage", editable = "packages/storage" },
 ]
@@ -886,6 +889,17 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = ">=2.9.0,<3.0" }]
+
+[[package]]
+name = "replayos-replay"
+version = "0.1.0"
+source = { editable = "packages/replay" }
+dependencies = [
+    { name = "replayos-core" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "replayos-core", editable = "packages/core" }]
 
 [[package]]
 name = "replayos-sdk"

@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "replayos-replay"
+version = "0.1.0"
+description = "ReplayOS trace replay engine"
+requires-python = ">=3.12"
+dependencies = [
+    "replayos-core",
+]
+
+[tool.setuptools]
+packages = ["replay"]
+
+[tool.setuptools.package-dir]
+"replay" = "."

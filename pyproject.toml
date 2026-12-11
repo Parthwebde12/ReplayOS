@@ -11,6 +11,7 @@ dependencies = [
     "replayos-collector",
     "replayos-sdk",
     "replayos-cli",
+    "replayos-replay",
 ]
 
 [dependency-groups]
@@ -28,6 +29,7 @@ members = [
     "packages/collector",
     "packages/sdk-python",
     "packages/cli",
+    "packages/replay",
 ]
 
 [tool.uv.sources]
@@ -36,6 +38,7 @@ replayos-storage = { workspace = true }
 replayos-collector = { workspace = true }
 replayos-sdk = { workspace = true }
 replayos-cli = { workspace = true }
+replayos-replay = { workspace = true }
 
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib"]
@@ -45,6 +48,7 @@ testpaths = [
     "packages/collector/tests",
     "packages/sdk-python/tests",
     "packages/cli/tests",
+    "packages/replay/tests",
     "tests",
 ]
 asyncio_mode = "auto"
@@ -57,7 +61,7 @@ target-version = "py312"
 select = ["E", "F", "I", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "storage", "collector", "sdk_python", "cli"]
+known-first-party = ["core", "storage", "collector", "sdk_python", "cli", "replay"]
 
 [tool.ruff.format]
 quote-style = "double"
