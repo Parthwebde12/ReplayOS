@@ -1,30 +1,25 @@
-# ReplayOS Roadmap
+# ReplayOS 3-Day Fast-Track Roadmap
 
-Phases are sequential; complete a phase's exit criteria before starting the next.
+Built to ship a working local-first MVP (SDK -> Collector -> SQLite -> CLI -> Replay/Compare -> Minimal Dashboard) in **2–3 days** while keeping `AGENTS.md` security & schema rules intact.
 
-## Phase 0 — MVP Vertical Slice (current)
+Work **one milestone (`M*`) at a time**. After each milestone, `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, and `uv run mypy .` must pass.
 
-**Goal:** validate the trace schema end-to-end (SDK -> collector + redaction -> SQLite -> CLI).  
-**Exit criteria:** a simulated coding-agent run is recorded via the Python SDK, redacted, stored, and viewable via the CLI, with tests covering schema validation, idempotency, and redaction.
+## Completed Setup
+- [x] **01–03 Repo, `uv` workspace & tooling**: `.gitignore`, Apache-2.0 `LICENSE`, `README.md`, `core`/`storage`/`collector`/`sdk-python`/`cli` packages, `ruff`, `mypy` (strict `core`), `pytest` smoke tests.
 
-Work **one commit per task** (leaving `uv run pytest`, `uv run ruff check .`, `uv run ruff format --check .`, and `uv run mypy .` passing), then stop and report.
+## Day 1 — Vertical Slice (Schema, Redaction, Collector, SDK, CLI)
+- [x] **M1 `core` schemas & redaction**: `Event` (UTC timestamp, `event_id`, `sequence`, discriminated payload union: `model_call`, `model_response`, `tool_call`, `tool_result`, `error`), `Trace` + `schema_version` check, 1 MB truncation (`truncated: true`), recursive `[REDACTED:<type>]` engine (secret formats, auth/cookie headers, secret keys, custom regexes, no secret logging) + unit/fixture tests.
+- [ ] **M2 `storage` & `collector`**: SQLite models (`REPLAYOS_DATABASE_URL`), Alembic initial migration, idempotent `event_id` insert, `sequence`-ordered queries & cascade delete; FastAPI collector (`127.0.0.1`, `/health`, `0600` token auth, `Host` & CORS guards, `POST /v1/events`, `GET`/`DELETE /v1/traces`) + tests.
+- [ ] **M3 `sdk-python`, `cli` & E2E test**: Batched SDK with client-side redaction & failure safety; CLI (`replayos serve`, `traces list`, `traces show`, `traces delete --yes`); simulated fake-agent E2E redaction test + `README.md` quickstart.
 
-- [x] **01 `chore: initialize repository`**: `.gitignore`, `LICENSE` (Apache-2.0), `README.md`.
-- [x] **02 `chore: set up python workspace`**: `uv` workspace, package skeletons (`core`, `storage`, `collector`, `sdk-python`, `cli`), `uv sync`.
-- [x] **03 `chore: add lint, type check, and test tooling`**: `ruff`, `mypy` (strict for `core`), `pytest` config, smoke tests.
-- [ ] **04 `ci: add github actions workflow`**: run `ruff`, `mypy`, and `pytest` on push and PR.
-- [ ] **05 `feat(core): add event and trace schemas`**: base event (`schema_version`, UUID `event_id`, `sequence`, UTC timestamp), discriminated payload union (`model_call`, `model_response`, `tool_call`, `tool_result`, `error`), `Trace` + version check, size limits & `truncated: true`, tests.
-- [ ] **06 `feat(core): add redaction engine and rules`**: recursive `[REDACTED:<type>]` engine, known secret formats, auth/cookie headers & secret-like keys, custom regex patterns, `redact_event()` (no raw secret logging), positive/negative fixture tests.
-- [ ] **07 `feat(storage): add sqlite models, alembic migration, and queries`**: SQLAlchemy models (`REPLAYOS_DATABASE_URL`, SQLite default), initial Alembic migration + indexes, idempotent `event_id` insert, ordered trace queries & cascade delete, tests.
-- [ ] **08 `feat(collector): add secured ingestion and trace api`**: FastAPI app, `GET /health`, `0600` token auth, `Host` & CORS allowlist, `POST /v1/events` (single/batch, validation, authoritative redaction, size limits, idempotency), `GET`/`DELETE /v1/traces`, tests.
-- [ ] **09 `feat(sdk): add python tracing sdk`**: trace/event recording (`event_id`, monotonic `sequence`), batched HTTP transport with token, best-effort redaction, failure safety, tests.
-- [ ] **10 `feat(cli): add serve and trace commands`**: `replayos serve` (`127.0.0.1` default + bind warning), `traces list`, `traces show`, `traces delete` (`--yes`), tests.
-- [ ] **11 `test: add e2e agent run, redaction test, and quickstart docs`**: simulated agent example (fakes only), e2e SDK -> collector -> CLI redaction test, update `README.md` quickstart.
+## Day 2 — Replay, Comparison & Git File Diffs
+- [ ] **M4 `replay` engine**: `inspect` mode (step-through) and `mock` mode (re-run against recorded tool outputs, report arg/name divergences; never auto-execute real tools); gated `live` mode skeleton (explicit per-run approval + allowlist + dry-run preview) + tests.
+- [ ] **M5 `compare` engine & CLI**: LCS alignment on `(tool_name, normalized_args)`, output/error diff blocks, `replayos replay` and `replayos compare` CLI commands + tests.
+- [ ] **M6 Git file-change tracking & retention**: Capture before/after `git diff` at tool-call boundaries (withholding `.env*`, `*.pem`, `*.key`, `id_*` contents) and `replayos traces prune --older-than` + tests.
 
-## Later Phases
+## Day 3 — Minimal Dashboard, CI & Release Polish
+- [ ] **M7 Minimal Next.js dashboard (`apps/dashboard`)**: Export JSON Schema -> generated TS types (`replayos schema export`), execution list, trace event timeline/inspector (escaped text only), and run comparison view wired to the local collector API.
+- [ ] **M8 GitHub Actions CI & final demo**: `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, dashboard checks), runnable demo script, and updated `README.md`.
 
-- **Phase 1 — Foundation Hardening**: JSON Schema export + generated TS types, OTLP HTTP/JSON adapter, git/hash file-change tracking (with deny-list), optional Postgres + Docker Compose, trace retention (`prune`, size cap).
-- **Phase 2 — Dashboard**: Next.js execution list/detail, timeline, prompt/tool/error inspector, loop detection, file-diff viewer, safe escaping/sanitized rendering.
-- **Phase 3 — Replay & Comparison**: `inspect` and `mock` replay (with divergence reporting), gated `live` replay (approval + allowlist + dry-run), tool-call sequence alignment & diffing.
-- **Phase 4 — Integrations**: Read-only MCP server (untrusted-content labeling), TypeScript SDK, agent integrations, SDK docs.
-- **Phase 5 — OSS Readiness**: Full CI coverage, Docker/install/contribution guides, architecture/security ADRs, public demo.
+## Post-MVP (Deferred Beyond Day 3)
+- OTLP HTTP/JSON ingestion adapter, PostgreSQL + `docker compose`, non-git hash snapshots, TypeScript SDK, read-only MCP server, loop detection UI, and full OSS/ADR docs.
