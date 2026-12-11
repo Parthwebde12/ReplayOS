@@ -10,7 +10,7 @@ Work **one milestone (`M*`) at a time**. After each milestone, `uv run pytest`, 
 ## Day 1 — Vertical Slice (Schema, Redaction, Collector, SDK, CLI)
 - [x] **M1 `core` schemas & redaction**: `Event` (UTC timestamp, `event_id`, `sequence`, discriminated payload union: `model_call`, `model_response`, `tool_call`, `tool_result`, `error`), `Trace` + `schema_version` check, 1 MB truncation (`truncated: true`), recursive `[REDACTED:<type>]` engine (secret formats, auth/cookie headers, secret keys, custom regexes, no secret logging) + unit/fixture tests.
 - [x] **M2 `storage` & `collector`**: SQLite models (`REPLAYOS_DATABASE_URL`), Alembic initial migration, idempotent `event_id` insert, `sequence`-ordered queries & cascade delete; FastAPI collector (`127.0.0.1`, `/health`, `0600` token auth, `Host` & CORS guards, `POST /v1/events`, `GET`/`DELETE /v1/traces`) + tests.
-- [ ] **M3 `sdk-python`, `cli` & E2E test**: Batched SDK with client-side redaction & failure safety; CLI (`replayos serve`, `traces list`, `traces show`, `traces delete --yes`); simulated fake-agent E2E redaction test + `README.md` quickstart.
+- [x] **M3 `sdk-python`, `cli` & E2E test**: Batched SDK with client-side redaction & failure safety; CLI (`replayos serve`, `traces list`, `traces show`, `traces delete --yes`); simulated fake-agent E2E redaction test + `README.md` quickstart.
 
 ## Day 2 — Replay, Comparison & Git File Diffs
 - [ ] **M4 `replay` engine**: `inspect` mode (step-through) and `mock` mode (re-run against recorded tool outputs, report arg/name divergences; never auto-execute real tools); gated `live` mode skeleton (explicit per-run approval + allowlist + dry-run preview) + tests.

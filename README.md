@@ -7,20 +7,19 @@ ReplayOS helps developers record, inspect, debug, compare, and safely replay AI 
 
 > **Status:** Early scaffolding (Phase 0 — MVP Vertical Slice). See [ROADMAP.md](ROADMAP.md) for current progress and [AGENTS.md](AGENTS.md) for architecture and workflow conventions.
 
-## Quickstart (Placeholder)
-
-> Note: Package scaffolding, collector, SDK, and CLI are being built in Phase 0. Commands below reflect the planned developer workflow.
+## Quickstart
 
 ```bash
-# Install Python dependencies
+# Install dependencies
 uv sync
 
-# Start the local collector API (127.0.0.1 only)
+# Start the local collector API (127.0.0.1:8742)
 uv run replayos serve
 
-# List and inspect recorded traces
+# List, inspect, or delete recorded traces
 uv run replayos traces list
 uv run replayos traces show <trace-id>
+uv run replayos traces delete <trace-id> --yes
 ```
 
 ## License
