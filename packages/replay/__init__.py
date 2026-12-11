@@ -6,8 +6,18 @@ from dataclasses import dataclass
 from typing import Literal
 
 from core import Event, Trace
+from replay.mock import Divergence, MockReplayer, MockReplayResult
 
 ReplayMode = Literal["inspect", "mock", "live"]
+
+__all__ = [
+    "Divergence",
+    "MockReplayResult",
+    "MockReplayer",
+    "ReplayMode",
+    "ReplayStep",
+    "inspect_trace",
+]
 
 
 @dataclass(frozen=True)
