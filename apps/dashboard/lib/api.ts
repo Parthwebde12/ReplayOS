@@ -91,13 +91,32 @@ export function deleteTrace(traceId: string, token: string): Promise<{ deleted: 
   });
 }
 
+export interface CompareCall {
+  sequence: number;
+  tool_name: string;
+  normalized_args: string;
+  output: unknown;
+  is_error: boolean;
+}
+
+export interface CompareBlock {
+  op: "equal" | "insert" | "delete" | "modify";
+  left: CompareCall[];
+  right: CompareCall[];
+}
+
+export interface CompareResponse {
+  left_trace_id: string;
+  right_trace_id: string;
+  has_differences: boolean;
+  blocks: CompareBlock[];
+}
+
 export function compareTraces(
-  leftTraceId: string,
-  rightTraceId: string,
+  leftId: string,
+  rightId: string,
   token: string,
-): Promise<CompareResultResponse> {
-  return request<CompareResultResponse>(
-    `/v1/compare?left=${encodeURIComponent(leftTraceId)}&right=${encodeURIComponent(rightTraceId)}`,
-    token,
-  );
+): Promise<CompareResponse> {
+  const params = new URLSearchParams({ left: leftId, right: rightId });
+  return request<CompareResponse>(`/v1/compare?${params.toString()}`, token);
 }
