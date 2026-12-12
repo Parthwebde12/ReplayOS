@@ -23,7 +23,7 @@ Work **one milestone (`M*`) at a time**. After each milestone, `uv run pytest`, 
 ## Day 3 — Minimal Dashboard, CI & Release Polish
 
 - [x] **M7 Minimal Next.js dashboard (`apps/dashboard`)**: execution list, trace event timeline/inspector (escaped text only), wired to the local collector API. *(Run comparison view & TS codegen deferred to polish.)*
-- [ ] **M8 GitHub Actions CI & final demo**: `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, dashboard checks), runnable demo script, and updated `README.md`.
+- [x] **M8 GitHub Actions CI & final demo**: `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, dashboard checks), runnable demo script, and updated `README.md`.
 
 ## Post-MVP (Deferred Beyond Day 3)
 
