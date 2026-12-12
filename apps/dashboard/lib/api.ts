@@ -25,6 +25,40 @@ export interface TraceItem {
   events: EventItem[];
 }
 
+export interface ToolCallRecordResponse {
+  sequence: number;
+  tool_name: string;
+  normalized_args: string;
+  arguments: Record<string, unknown>;
+  output: unknown;
+  is_error: boolean;
+}
+
+export interface AlignedBlockResponse {
+  op: "equal" | "insert" | "delete" | "modify";
+  left: ToolCallRecordResponse[];
+  right: ToolCallRecordResponse[];
+}
+
+export interface ToolDiffResponse {
+  op: "equal" | "insert" | "delete" | "modify";
+  tool_name: string;
+  left_output: unknown;
+  right_output: unknown;
+  left_error: boolean;
+  right_error: boolean;
+  output_changed: boolean;
+  error_changed: boolean;
+}
+
+export interface CompareResultResponse {
+  left_trace_id: string;
+  right_trace_id: string;
+  blocks: AlignedBlockResponse[];
+  diffs: ToolDiffResponse[];
+  has_differences: boolean;
+}
+
 const API_BASE = process.env.NEXT_PUBLIC_REPLAYOS_API_URL ?? "http://127.0.0.1:8742";
 
 async function request<T>(path: string, token: string, init?: RequestInit): Promise<T> {
@@ -55,4 +89,15 @@ export function deleteTrace(traceId: string, token: string): Promise<{ deleted: 
   return request<{ deleted: boolean }>(`/v1/traces/${encodeURIComponent(traceId)}`, token, {
     method: "DELETE",
   });
+}
+
+export function compareTraces(
+  leftTraceId: string,
+  rightTraceId: string,
+  token: string,
+): Promise<CompareResultResponse> {
+  return request<CompareResultResponse>(
+    `/v1/compare?left=${encodeURIComponent(leftTraceId)}&right=${encodeURIComponent(rightTraceId)}`,
+    token,
+  );
 }

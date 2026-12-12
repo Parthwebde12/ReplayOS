@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { deleteTrace, getTrace, listTraces, type EventItem, type TraceItem } from "@/lib/api";
 
 const TOKEN_STORAGE_KEY = "replayos_token";
@@ -92,7 +93,17 @@ export default function DashboardPage() {
     <div className="max-w-5xl mx-auto px-4 py-5 space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-zinc-200">
         <div className="flex items-center gap-2">
-          <h1 className="text-base font-semibold">ReplayOS</h1>
+          <h1 className="text-base font-semibold">
+            <Link href="/compare" className="text-zinc-900 hover:text-blue-600">
+              ReplayOS
+            </Link>
+          </h1>
+          <Link
+            href="/compare"
+            className="text-xs px-2 py-0.5 rounded border border-zinc-200 text-zinc-600 hover:bg-zinc-100"
+          >
+            Compare
+          </Link>
           <span className="text-xs px-2 py-0.5 rounded border border-zinc-200 text-zinc-600 font-mono">
             127.0.0.1:8742
           </span>
