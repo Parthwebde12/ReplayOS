@@ -13,6 +13,7 @@ from core.events import (
     UnsupportedSchemaVersionError,
     validate_schema_version,
 )
+from core.files import DEFAULT_DENY_PATTERNS, FileChange, capture_git_diff, is_denied_file
 from core.limits import (
     DEFAULT_MAX_EVENT_BYTES,
     DEFAULT_MAX_TRACE_BYTES,
@@ -30,12 +31,14 @@ from core.trace import Trace, TraceStatus, migrate_trace_data
 __all__ = [
     "CURRENT_SCHEMA_VERSION",
     "CustomPattern",
+    "DEFAULT_DENY_PATTERNS",
     "DEFAULT_MAX_EVENT_BYTES",
     "DEFAULT_MAX_TRACE_BYTES",
     "ErrorPayload",
     "Event",
     "EventPayload",
     "EventType",
+    "FileChange",
     "InvalidRedactionPatternError",
     "ModelCallPayload",
     "ModelResponsePayload",
@@ -45,7 +48,9 @@ __all__ = [
     "Trace",
     "TraceStatus",
     "UnsupportedSchemaVersionError",
+    "capture_git_diff",
     "enforce_event_size_limit",
+    "is_denied_file",
     "measure_event_bytes",
     "migrate_trace_data",
     "redact_event",

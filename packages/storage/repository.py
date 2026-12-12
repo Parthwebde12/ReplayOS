@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 from uuid import UUID
 
@@ -192,3 +192,15 @@ class StorageRepository:
             session.delete(row)
             session.commit()
             return True
+
+    def prune_traces(self, *, older_than_days: int) -> int:
+        """Delete traces older than older_than_days and return the count removed."""
+        if older_than_days < 0:
+            raise ValueError("older_than_days must be >= 0")
+        cutoff = datetime.now(UTC) - timedelta(days=older_than_days)
+        with self._session_factory() as session:
+            rows = list(session.scalars(select(TraceRow).where(TraceRow.started_at < cutoff)))
+            for row in rows:
+                session.delete(row)
+            session.commit()
+            return len(rows)

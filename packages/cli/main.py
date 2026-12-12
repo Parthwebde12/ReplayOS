@@ -86,6 +86,21 @@ def _cmd_traces_delete(args: argparse.Namespace) -> int:
         engine.dispose()  # type: ignore[attr-defined]
 
 
+def _cmd_traces_prune(args: argparse.Namespace) -> int:
+    if not args.yes:
+        reply = input(f"Prune traces older than {args.older_than} day(s)? [y/N]: ").strip().lower()
+        if reply not in {"y", "yes"}:
+            print("Cancelled.")
+            return 0
+    repo, engine = _build_repo(args.database_url)
+    try:
+        removed = repo.prune_traces(older_than_days=args.older_than)
+        print(f"Pruned {removed} trace(s).")
+        return 0
+    finally:
+        engine.dispose()  # type: ignore[attr-defined]
+
+
 def _cmd_replay(args: argparse.Namespace) -> int:
     if args.mode != "inspect":
         print(
@@ -185,6 +200,12 @@ def _build_parser() -> argparse.ArgumentParser:
     del_p.add_argument("--yes", action="store_true", help="Skip confirmation prompt")
     del_p.add_argument("--database-url", default=None)
     del_p.set_defaults(func=_cmd_traces_delete)
+
+    prune_p = traces_sub.add_parser("prune", help="Delete traces older than N days")
+    prune_p.add_argument("--older-than", type=int, required=True, help="Age threshold in days")
+    prune_p.add_argument("--yes", action="store_true", help="Skip confirmation prompt")
+    prune_p.add_argument("--database-url", default=None)
+    prune_p.set_defaults(func=_cmd_traces_prune)
 
     replay_p = sub.add_parser("replay", help="Replay a recorded trace (inspect mode)")
     replay_p.add_argument("trace_id")

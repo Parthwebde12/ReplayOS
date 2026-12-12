@@ -119,3 +119,28 @@ def test_trace_ordering_listing_and_cascade_delete(tmp_path: Path) -> None:
         remaining = list(session.scalars(select(EventRow)))
         assert [row.trace_id for row in remaining] == ["trace-new"]
     engine.dispose()
+
+
+def test_prune_traces_deletes_old_runs(tmp_path: Path) -> None:
+    repo, _ = _repo_for_tmp(tmp_path)
+    now = datetime.now(UTC)
+    repo.insert_events(
+        [
+            Event(
+                trace_id="old-trace",
+                span_id="s1",
+                sequence=0,
+                timestamp=now - timedelta(days=10),
+                payload=ToolCallPayload(tool_name="ls", arguments={}),
+            ),
+            Event(
+                trace_id="fresh-trace",
+                span_id="s2",
+                sequence=0,
+                timestamp=now - timedelta(days=1),
+                payload=ToolCallPayload(tool_name="ls", arguments={}),
+            ),
+        ]
+    )
+    assert repo.prune_traces(older_than_days=5) == 1
+    assert [t.trace_id for t in repo.list_traces()] == ["fresh-trace"]

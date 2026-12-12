@@ -18,11 +18,11 @@ Work **one milestone (`M*`) at a time**. After each milestone, `uv run pytest`, 
 
 - [x] **M4 `replay` engine**: `inspect` mode (step-through) and `mock` mode (re-run against recorded tool outputs, report arg/name divergences; never auto-execute real tools); gated `live` mode skeleton (explicit per-run approval + allowlist + dry-run preview) + tests.
 - [x] **M5 `compare` engine & CLI**: LCS alignment on `(tool_name, normalized_args)`, output/error diff blocks, `replayos replay` and `replayos compare` CLI commands + tests.
-- [ ] **M6 Git file-change tracking & retention**: Capture before/after `git diff` at tool-call boundaries (withholding `.env*`, `*.pem`, `*.key`, `id_*` contents) and `replayos traces prune --older-than` + tests.
+- [x] **M6 Git file-change tracking & retention**: Capture before/after `git diff` at tool-call boundaries (withholding `.env*`, `*.pem`, `*.key`, `id_*` contents) and `replayos traces prune --older-than` + tests.
 
 ## Day 3 — Minimal Dashboard, CI & Release Polish
 
-- [ ] **M7 Minimal Next.js dashboard (`apps/dashboard`)**: Export JSON Schema -> generated TS types (`replayos schema export`), execution list, trace event timeline/inspector (escaped text only), and run comparison view wired to the local collector API.
+- [x] **M7 Minimal Next.js dashboard (`apps/dashboard`)**: execution list, trace event timeline/inspector (escaped text only), wired to the local collector API. *(Run comparison view & TS codegen deferred to polish.)*
 - [ ] **M8 GitHub Actions CI & final demo**: `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, dashboard checks), runnable demo script, and updated `README.md`.
 
 ## Post-MVP (Deferred Beyond Day 3)
