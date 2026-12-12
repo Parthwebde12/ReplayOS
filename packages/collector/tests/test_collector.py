@@ -139,3 +139,201 @@ def test_ingest_redaction_truncation_idempotency_and_crud(tmp_path: Path) -> Non
         assert deleted.json() == {"deleted": True, "trace_id": "trace-1"}
         assert client.get("/v1/traces/trace-1", headers=headers).status_code == 404
         assert client.delete("/v1/traces/trace-1", headers=headers).status_code == 404
+
+
+def _make_tool_call_event(
+    *,
+    event_id: str,
+    trace_id: str,
+    sequence: int,
+    tool_name: str,
+    arguments: dict[str, object] | None = None,
+) -> dict[str, object]:
+    return {
+        "schema_version": 1,
+        "event_id": event_id,
+        "trace_id": trace_id,
+        "span_id": "span-1",
+        "parent_span_id": None,
+        "sequence": sequence,
+        "timestamp": "2026-12-11T10:00:00+00:00",
+        "payload": {
+            "event_type": "tool_call",
+            "tool_name": tool_name,
+            "arguments": arguments or {},
+        },
+    }
+
+
+def test_compare_traces_endpoint_identical(tmp_path: Path) -> None:
+    client, token = _make_client(tmp_path)
+    headers = {"Authorization": f"Bearer {token}"}
+    eid_call = str(uuid4())
+    eid_result = str(uuid4())
+    with client:
+        client.post(
+            "/v1/events",
+            json={
+                "events": [
+                    _make_tool_call_event(
+                        event_id=eid_call,
+                        trace_id="trace-left",
+                        sequence=0,
+                        tool_name="read_file",
+                        arguments={"path": "README.md"},
+                    ),
+                    _make_tool_result_event(
+                        event_id=eid_result,
+                        trace_id="trace-left",
+                        sequence=1,
+                        tool_name="read_file",
+                        output="ok",
+                    ),
+                ]
+            },
+            headers=headers,
+        )
+        client.post(
+            "/v1/events",
+            json={
+                "events": [
+                    _make_tool_call_event(
+                        event_id=str(uuid4()),
+                        trace_id="trace-right",
+                        sequence=0,
+                        tool_name="read_file",
+                        arguments={"path": "README.md"},
+                    ),
+                    _make_tool_result_event(
+                        event_id=str(uuid4()),
+                        trace_id="trace-right",
+                        sequence=1,
+                        tool_name="read_file",
+                        output="ok",
+                    ),
+                ]
+            },
+            headers=headers,
+        )
+
+        res = client.get(
+            "/v1/compare?left=trace-left&right=trace-right",
+            headers=headers,
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["left_trace_id"] == "trace-left"
+        assert body["right_trace_id"] == "trace-right"
+        assert body["has_differences"] is False
+        assert len(body["blocks"]) == 1
+        assert body["blocks"][0]["op"] == "equal"
+        assert len(body["blocks"][0]["left"]) == 1
+        assert body["blocks"][0]["left"][0]["tool_name"] == "read_file"
+        assert body["diffs"] == []
+
+
+def _make_tool_result_event(
+    *,
+    event_id: str,
+    trace_id: str,
+    sequence: int,
+    tool_name: str,
+    output: object = "ok",
+    is_error: bool = False,
+) -> dict[str, object]:
+    return {
+        "schema_version": 1,
+        "event_id": event_id,
+        "trace_id": trace_id,
+        "span_id": "span-1",
+        "parent_span_id": None,
+        "sequence": sequence,
+        "timestamp": "2026-12-11T10:00:00+00:00",
+        "payload": {
+            "event_type": "tool_result",
+            "tool_name": tool_name,
+            "output": output,
+            "is_error": is_error,
+        },
+    }
+
+
+def test_compare_traces_endpoint_with_differences(tmp_path: Path) -> None:
+    client, token = _make_client(tmp_path)
+    headers = {"Authorization": f"Bearer {token}"}
+    with client:
+        client.post(
+            "/v1/events",
+            json={
+                "events": [
+                    _make_tool_call_event(
+                        event_id=str(uuid4()),
+                        trace_id="trace-a",
+                        sequence=0,
+                        tool_name="read_file",
+                        arguments={"path": "README.md"},
+                    ),
+                    _make_tool_result_event(
+                        event_id=str(uuid4()),
+                        trace_id="trace-a",
+                        sequence=1,
+                        tool_name="read_file",
+                        output="version 1",
+                    ),
+                ]
+            },
+            headers=headers,
+        )
+        client.post(
+            "/v1/events",
+            json={
+                "events": [
+                    _make_tool_call_event(
+                        event_id=str(uuid4()),
+                        trace_id="trace-b",
+                        sequence=0,
+                        tool_name="read_file",
+                        arguments={"path": "README.md"},
+                    ),
+                    _make_tool_result_event(
+                        event_id=str(uuid4()),
+                        trace_id="trace-b",
+                        sequence=1,
+                        tool_name="read_file",
+                        output="version 2",
+                    ),
+                ]
+            },
+            headers=headers,
+        )
+
+        res = client.get(
+            "/v1/compare?left=trace-a&right=trace-b",
+            headers=headers,
+        )
+        assert res.status_code == 200
+        body = res.json()
+        assert body["left_trace_id"] == "trace-a"
+        assert body["right_trace_id"] == "trace-b"
+        assert body["has_differences"] is True
+        assert len(body["diffs"]) == 1
+        assert body["diffs"][0]["tool_name"] == "read_file"
+        assert body["diffs"][0]["output_changed"] is True
+        assert body["diffs"][0]["left_output"] == "version 1"
+        assert body["diffs"][0]["right_output"] == "version 2"
+
+
+def test_compare_traces_endpoint_missing_trace(tmp_path: Path) -> None:
+    client, token = _make_client(tmp_path)
+    headers = {"Authorization": f"Bearer {token}"}
+    with client:
+        res = client.get(
+            "/v1/compare?left=missing&right=trace-b",
+            headers=headers,
+        )
+        assert res.status_code == 404
+        res = client.get(
+            "/v1/compare?left=trace-a&right=missing",
+            headers=headers,
+        )
+        assert res.status_code == 404

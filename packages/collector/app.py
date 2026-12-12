@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,6 +13,7 @@ from pydantic import BaseModel
 
 from collector.auth import load_or_create_token, verify_bearer_header
 from collector.config import CollectorConfig
+from compare import AlignOp, CompareResult, compare_traces
 from core import Event, RedactionEngine, Trace, enforce_event_size_limit, redact_event
 from storage import StorageRepository, create_db_engine, create_session_factory, init_db
 
@@ -34,6 +36,48 @@ class DeleteTraceResponse(BaseModel):
 
     deleted: bool
     trace_id: str
+
+
+class ToolCallRecordResponse(BaseModel):
+    """Serialized tool call paired with its recorded result."""
+
+    sequence: int
+    tool_name: str
+    normalized_args: str
+    arguments: dict[str, Any]
+    output: Any = None
+    is_error: bool = False
+
+
+class AlignedBlockResponse(BaseModel):
+    """Serialized aligned region between two tool-call sequences."""
+
+    op: AlignOp
+    left: list[ToolCallRecordResponse]
+    right: list[ToolCallRecordResponse]
+
+
+class ToolDiffResponse(BaseModel):
+    """Serialized difference between aligned tool calls or diverged blocks."""
+
+    op: AlignOp
+    tool_name: str
+    left_output: Any = None
+    right_output: Any = None
+    left_error: bool = False
+    right_error: bool = False
+    output_changed: bool = False
+    error_changed: bool = False
+
+
+class CompareResultResponse(BaseModel):
+    """Serialized comparison result between two traces."""
+
+    left_trace_id: str
+    right_trace_id: str
+    blocks: list[AlignedBlockResponse]
+    diffs: list[ToolDiffResponse]
+    has_differences: bool
 
 
 def _extract_hostname(host_header: str) -> str:
@@ -140,5 +184,69 @@ def create_app(config: CollectorConfig | None = None) -> FastAPI:
         if not repository.delete_trace(trace_id):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Trace not found")
         return DeleteTraceResponse(deleted=True, trace_id=trace_id)
+
+    def _compare_result_to_response(result: CompareResult) -> CompareResultResponse:
+        """Convert a dataclass CompareResult to its Pydantic response model."""
+
+        def _record_response(call: Any) -> ToolCallRecordResponse:
+            return ToolCallRecordResponse(
+                sequence=call.sequence,
+                tool_name=call.tool_name,
+                normalized_args=call.normalized_args,
+                arguments=call.arguments,
+                output=call.output,
+                is_error=call.is_error,
+            )
+
+        blocks = [
+            AlignedBlockResponse(
+                op=block.op,
+                left=[_record_response(c) for c in block.left],
+                right=[_record_response(c) for c in block.right],
+            )
+            for block in result.blocks
+        ]
+        diffs = [
+            ToolDiffResponse(
+                op=diff.op,
+                tool_name=diff.tool_name,
+                left_output=diff.left_output,
+                right_output=diff.right_output,
+                left_error=diff.left_error,
+                right_error=diff.right_error,
+                output_changed=diff.output_changed,
+                error_changed=diff.error_changed,
+            )
+            for diff in result.diffs
+        ]
+        return CompareResultResponse(
+            left_trace_id=result.left_trace_id,
+            right_trace_id=result.right_trace_id,
+            blocks=blocks,
+            diffs=diffs,
+            has_differences=result.has_differences,
+        )
+
+    @app.get("/v1/compare", response_model=CompareResultResponse)
+    def compare_traces_endpoint(
+        left: str = Query(..., description="Left trace ID"),
+        right: str = Query(..., description="Right trace ID"),
+        _: None = Depends(_require_auth),
+    ) -> CompareResultResponse:
+        """Compare two traces by tool-call sequence alignment and output/error diffing."""
+        left_trace = repository.get_trace(left)
+        if left_trace is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Trace not found: {left}",
+            )
+        right_trace = repository.get_trace(right)
+        if right_trace is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Trace not found: {right}",
+            )
+        result = compare_traces(left_trace, right_trace)
+        return _compare_result_to_response(result)
 
     return app
