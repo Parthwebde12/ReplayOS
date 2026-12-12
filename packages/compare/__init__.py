@@ -63,5 +63,15 @@ def extract_tool_calls(trace: Trace) -> list[ToolCallRecord]:
 
 
 from compare.align import AlignedBlock, AlignOp, align_tool_calls  # noqa: E402
+from compare.diff import CompareResult, ToolDiff, compare_traces  # noqa: E402
 
-__all__ = ["AlignOp", "AlignedBlock", "ToolCallRecord", "align_tool_calls", "extract_tool_calls"]
+__all__ = [
+    "AlignOp",
+    "AlignedBlock",
+    "CompareResult",
+    "ToolCallRecord",
+    "ToolDiff",
+    "align_tool_calls",
+    "compare_traces",
+    "extract_tool_calls",
+]
