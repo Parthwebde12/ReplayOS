@@ -62,4 +62,6 @@ def extract_tool_calls(trace: Trace) -> list[ToolCallRecord]:
     return sorted(records, key=lambda r: r.sequence)
 
 
-__all__ = ["ToolCallRecord", "extract_tool_calls"]
+from compare.align import AlignedBlock, AlignOp, align_tool_calls  # noqa: E402
+
+__all__ = ["AlignOp", "AlignedBlock", "ToolCallRecord", "align_tool_calls", "extract_tool_calls"]
