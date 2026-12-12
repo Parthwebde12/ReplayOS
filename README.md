@@ -1,41 +1,49 @@
 # ReplayOS
 
-**Open-source AI Agent Debugging & Replay Toolkit**  
-*Understand. Debug. Replay.*
+**Open-source AI agent debugging and replay toolkit. Understand. Debug. Replay.**
 
-ReplayOS is a local-first flight recorder for AI agents. Record prompts, tool calls, file diffs, and errors from your agent, inspect them in a CLI or web dashboard with secrets automatically redacted, and safely replay or compare runs locally.
+![Python](https://img.shields.io/badge/Python-3.12+-3776AB?logo=python&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?logo=nextdotjs&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
+![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
+![License](https://img.shields.io/badge/License-Apache%202.0-blue)
+![Status](https://img.shields.io/badge/Status-MVP%20v0.1.0-orange)
+
+ReplayOS is a local-first flight recorder for AI agents. Your agent streams prompts, model responses, tool calls, tool results and errors to a collector on your machine. Secrets are redacted before anything is written to disk. You can then browse runs in a CLI or web dashboard, replay them safely, and diff one run against another.
+
+![ReplayOS architecture: agent, SDK, collector, storage, CLI and dashboard](docs/architecture.svg)
 
 ## Features
 
-- **Local-first & private:** binds to `127.0.0.1:8742`, enforces a per-install `.replayos/token` (`0600`), validates `Host`/CORS headers, and redacts secrets (`[REDACTED:<type>]`) before persistence.
-- **Failure-safe Python SDK:** batched recording of `model_call`, `model_response`, `tool_call`, `tool_result`, and `error` events (`packages/sdk-python`).
-- **Safe Replay (`inspect` / `mock` / gated `live`):** step through traces or re-run against recorded tool outputs and surface divergences without executing real tools (`packages/replay`).
-- **Run Comparison:** LCS alignment on `(tool_name, normalized_args)` with output and error diffing (`packages/compare`).
-- **CLI & Web Dashboard:** `replayos` terminal commands (`packages/cli`) and a Next.js trace viewer (`apps/dashboard`).
+- **Local-first and private:** the collector binds to `127.0.0.1:8742`, requires a per-install bearer token (`.replayos/token`), checks `Host` and CORS headers, and sends no telemetry.
+- **Automatic redaction:** API keys, tokens, private keys and credentials become `[REDACTED:<type>]` before storage.
+- **Failure-safe Python SDK:** batched recording that never crashes your agent.
+- **Safe replay:** step through a trace, or re-run against recorded tool output without executing real tools.
+- **Run comparison:** see which tool calls were added, removed or returned different output.
+- **CLI and dashboard:** `replayos` commands and a minimal Next.js trace viewer.
 
 ## Quickstart
 
+Requires Python 3.12+ and [`uv`](https://docs.astral.sh/uv/). Node 22+ is only needed for the dashboard.
+
 ```bash
-# 1. Install Python dependencies
 uv sync
+uv run replayos serve                      # starts the collector, creates .replayos/token
+uv run python examples/demo.py             # in another terminal: record a demo run
 
-# 2. Start the local collector API (127.0.0.1:8742; generates .replayos/token)
-uv run replayos serve
-
-# 3. Optional: start the Next.js dashboard (127.0.0.1:3000)
-npm --prefix apps/dashboard install
-npm --prefix apps/dashboard run dev
-
-# 4. Record a simulated demo trace
-uv run python examples/demo.py
-
-# 5. Inspect, replay, compare, or prune traces
 uv run replayos traces list
 uv run replayos traces show <trace-id>
 uv run replayos replay <trace-id> --mode inspect
 uv run replayos compare <trace-a> <trace-b>
-uv run replayos traces prune --older-than 30 --yes
-uv run replayos traces delete <trace-id> --yes
+```
+
+Optional dashboard at http://127.0.0.1:3000 (paste the contents of `.replayos/token` to connect):
+
+```bash
+npm --prefix apps/dashboard install
+npm --prefix apps/dashboard run dev
 ```
 
 ## Python SDK
@@ -45,25 +53,50 @@ from pathlib import Path
 from sdk_python import ReplayClient
 
 token = Path(".replayos/token").read_text(encoding="utf-8").strip()
+
 with ReplayClient(token=token) as client:
     trace = client.start_trace()
-    trace.record_model_call("gpt-4o", [{"role": "user", "content": "Hello"}])
-    trace.record_tool_call("read_file", {"path": "README.md"})
-    trace.record_tool_result("read_file", output="ok")
+    trace.record_model_call("gpt-4o", [{"role": "user", "content": "Fix the bug"}])
+    trace.record_tool_call("read_file", {"path": "app.py"})
+    trace.record_tool_result("read_file", output="...", duration_ms=3)
+    trace.record_error("ValueError", "bad input")
 ```
 
-## Project Structure
+Event types: `model_call`, `model_response`, `tool_call`, `tool_result`, `error`. Events over 1 MiB are truncated and flagged, and ingestion is idempotent on `event_id`.
 
-| Package / App | Purpose |
+## CLI
+
+| Command | Description |
 |---|---|
-| `packages/core` | Pydantic v2 schemas, 1 MiB truncation, secret redaction, git diff tracking |
-| `packages/storage` | SQLite/SQLAlchemy models, Alembic migrations, idempotent repository |
-| `packages/collector` | FastAPI ingestion & query API with token auth and `Host`/CORS guards |
-| `packages/sdk-python` | Batched, failure-safe Python SDK (`ReplayClient`) |
-| `packages/replay` | `inspect`, `mock`, and gated `live` replay engine |
-| `packages/compare` | LCS tool-call alignment and output/error diffing |
-| `packages/cli` | `replayos` CLI (`serve`, `traces`, `replay`, `compare`) |
-| `apps/dashboard` | Next.js trace list and event inspector |
+| `replayos serve` | Start the collector |
+| `replayos traces list` / `show <id>` | Browse traces |
+| `replayos traces delete <id>` / `prune --older-than DAYS` | Delete traces (asks first unless `--yes`) |
+| `replayos replay <id> --mode inspect` | Step through a trace |
+| `replayos compare <a> <b>` | Diff two traces |
+
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `packages/core` | Schemas, redaction, size limits |
+| `packages/storage` | SQLite models, migrations, repository |
+| `packages/collector` | FastAPI ingestion and query API |
+| `packages/sdk-python` | `ReplayClient` |
+| `packages/replay` | `inspect`, `mock` and gated `live` replay |
+| `packages/compare` | Tool-call alignment and diffing |
+| `packages/cli` | The `replayos` command |
+| `apps/dashboard` | Next.js trace viewer |
+
+## Status
+
+ReplayOS is an MVP (v0.1.0). Known limits:
+
+- `mock` and `live` replay are library APIs only; the CLI runs `inspect`.
+- Git file-diff capture is a helper and is not recorded automatically yet.
+- The dashboard has no comparison view.
+- Redaction is pattern-based and best effort, so review traces before sharing them.
+
+Planned: OTLP ingestion, PostgreSQL, TypeScript SDK, MCP server, loop detection. See [ROADMAP.md](ROADMAP.md).
 
 ## Development
 
@@ -74,8 +107,8 @@ uv run mypy .
 npm --prefix apps/dashboard run typecheck
 ```
 
-See [ROADMAP.md](ROADMAP.md) and [AGENTS.md](AGENTS.md) for roadmap and architecture conventions.
+Contributions are welcome. Read [AGENTS.md](AGENTS.md) for architecture and security conventions first.
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+[Apache License 2.0](LICENSE)

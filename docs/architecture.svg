@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 520" width="980" height="520" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="t">ReplayOS architecture</title>
+  <desc id="d">Animated diagram. An agent sends events through the SDK to a local collector, which authenticates, redacts, truncates and stores them in SQLite. The CLI reads the database directly and the dashboard reads through the collector REST API.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <path id="mainPath" d="M230,215 L740,215"/>
+    <path id="dashPath" d="M490,320 L490,400"/>
+    <path id="cliPath" d="M830,280 L830,400"/>
+  </defs>
+
+  <!-- background -->
+  <rect width="980" height="520" rx="14" fill="#0f172a"/>
+  <text x="490" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#e2e8f0">ReplayOS architecture</text>
+  <text x="490" y="68" text-anchor="middle" font-size="13" fill="#94a3b8">Local-first: everything stays on 127.0.0.1. Secrets are redacted before they reach disk.</text>
+
+  <!-- connector lines -->
+  <g stroke="#475569" stroke-width="2" fill="none" stroke-dasharray="6 5">
+    <line x1="230" y1="215" x2="380" y2="215" marker-end="url(#arrow)"/>
+    <line x1="600" y1="215" x2="740" y2="215" marker-end="url(#arrow)"/>
+    <line x1="490" y1="320" x2="490" y2="398" marker-start="url(#arrow)"/>
+    <line x1="830" y1="280" x2="830" y2="398" marker-start="url(#arrow)"/>
+  </g>
+  <text x="305" y="200" text-anchor="middle" font-size="12" fill="#94a3b8">POST /v1/events</text>
+  <text x="305" y="236" text-anchor="middle" font-size="11" fill="#64748b">bearer token</text>
+  <text x="670" y="200" text-anchor="middle" font-size="12" fill="#94a3b8">clean events</text>
+  <text x="670" y="236" text-anchor="middle" font-size="11" fill="#64748b">idempotent write</text>
+  <text x="502" y="364" font-size="12" fill="#94a3b8">GET /v1/traces</text>
+  <text x="502" y="380" font-size="11" fill="#64748b">REST API + token</text>
+  <text x="842" y="364" font-size="12" fill="#94a3b8">direct read</text>
+  <text x="842" y="380" font-size="11" fill="#64748b">SQLAlchemy</text>
+
+  <!-- event packets (drawn under boxes so they pass "into" them) -->
+  <g>
+    <circle r="8" fill="#f59e0b">
+      <animateMotion dur="5s" begin="0s" repeatCount="indefinite"><mpath href="#mainPath"/></animateMotion>
+      <animate attributeName="fill" dur="5s" begin="0s" repeatCount="indefinite" values="#f59e0b;#f59e0b;#34d399;#34d399" keyTimes="0;0.45;0.46;1"/>
+    </circle>
+    <circle r="8" fill="#f59e0b">
+      <animateMotion dur="5s" begin="1.67s" repeatCount="indefinite"><mpath href="#mainPath"/></animateMotion>
+      <animate attributeName="fill" dur="5s" begin="1.67s" repeatCount="indefinite" values="#f59e0b;#f59e0b;#34d399;#34d399" keyTimes="0;0.45;0.46;1"/>
+    </circle>
+    <circle r="8" fill="#f59e0b">
+      <animateMotion dur="5s" begin="3.33s" repeatCount="indefinite"><mpath href="#mainPath"/></animateMotion>
+      <animate attributeName="fill" dur="5s" begin="3.33s" repeatCount="indefinite" values="#f59e0b;#f59e0b;#34d399;#34d399" keyTimes="0;0.45;0.46;1"/>
+    </circle>
+  </g>
+  <!-- read packets -->
+  <circle r="6" fill="#22d3ee">
+    <animateMotion dur="2.4s" begin="1s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#dashPath"/></animateMotion>
+  </circle>
+  <circle r="6" fill="#22d3ee">
+    <animateMotion dur="2.4s" begin="2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#cliPath"/></animateMotion>
+  </circle>
+
+  <!-- Agent -->
+  <g>
+    <rect x="30" y="150" width="200" height="130" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="130" y="180" text-anchor="middle" font-size="16" font-weight="700" fill="#e2e8f0">Your AI agent</text>
+    <text x="130" y="203" text-anchor="middle" font-size="12" fill="#94a3b8">prompts, tool calls, errors</text>
+    <rect x="46" y="216" width="168" height="48" rx="8" fill="#0f172a" stroke="#334155"/>
+    <text x="130" y="236" text-anchor="middle" font-size="13" font-weight="600" fill="#93c5fd">ReplayClient (SDK)</text>
+    <text x="130" y="253" text-anchor="middle" font-size="11" fill="#94a3b8">batch + best-effort redact</text>
+  </g>
+
+  <!-- Collector -->
+  <g>
+    <rect x="380" y="95" width="220" height="225" rx="12" fill="#1e293b" stroke="#6366f1" stroke-width="2"/>
+    <text x="490" y="123" text-anchor="middle" font-size="16" font-weight="700" fill="#e2e8f0">Collector (FastAPI)</text>
+    <text x="490" y="142" text-anchor="middle" font-size="12" fill="#94a3b8">127.0.0.1:8742</text>
+
+    <!-- steps -->
+    <rect x="396" y="156" width="188" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
+    <rect x="396" y="156" width="188" height="32" rx="6" fill="#6366f1" opacity="0">
+      <animate attributeName="opacity" values="0;0.55;0;0" keyTimes="0;0.1;0.25;1" dur="1.667s" begin="1.47s" repeatCount="indefinite"/>
+    </rect>
+    <text x="408" y="177" font-size="12" fill="#e2e8f0">1. Auth, Host and CORS checks</text>
+
+    <rect x="396" y="196" width="188" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
+    <rect x="396" y="196" width="188" height="32" rx="6" fill="#34d399" opacity="0">
+      <animate attributeName="opacity" values="0;0.55;0;0" keyTimes="0;0.1;0.25;1" dur="1.667s" begin="1.87s" repeatCount="indefinite"/>
+    </rect>
+    <text x="408" y="217" font-size="12" fill="#e2e8f0">2. Redact secrets (authoritative)</text>
+
+    <rect x="396" y="236" width="188" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
+    <rect x="396" y="236" width="188" height="32" rx="6" fill="#6366f1" opacity="0">
+      <animate attributeName="opacity" values="0;0.55;0;0" keyTimes="0;0.1;0.25;1" dur="1.667s" begin="2.27s" repeatCount="indefinite"/>
+    </rect>
+    <text x="408" y="257" font-size="12" fill="#e2e8f0">3. Truncate events over 1 MiB</text>
+
+    <rect x="396" y="276" width="188" height="32" rx="6" fill="#0f172a" stroke="#334155"/>
+    <rect x="396" y="276" width="188" height="32" rx="6" fill="#6366f1" opacity="0">
+      <animate attributeName="opacity" values="0;0.55;0;0" keyTimes="0;0.1;0.25;1" dur="1.667s" begin="2.67s" repeatCount="indefinite"/>
+    </rect>
+    <text x="408" y="297" font-size="12" fill="#e2e8f0">4. De-duplicate on event_id</text>
+  </g>
+
+  <!-- Storage -->
+  <g>
+    <rect x="740" y="150" width="190" height="130" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="835" y="185" text-anchor="middle" font-size="16" font-weight="700" fill="#e2e8f0">Storage</text>
+    <text x="835" y="208" text-anchor="middle" font-size="12" fill="#94a3b8">SQLite via SQLAlchemy</text>
+    <text x="835" y="228" text-anchor="middle" font-size="12" fill="#94a3b8">.replayos/replayos.db</text>
+    <text x="835" y="256" text-anchor="middle" font-size="11" fill="#64748b">Alembic migrations</text>
+  </g>
+
+  <!-- Dashboard -->
+  <g>
+    <rect x="380" y="400" width="220" height="64" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="490" y="428" text-anchor="middle" font-size="15" font-weight="700" fill="#e2e8f0">Web dashboard</text>
+    <text x="490" y="448" text-anchor="middle" font-size="12" fill="#94a3b8">Next.js, trace list and inspector</text>
+  </g>
+
+  <!-- CLI -->
+  <g>
+    <rect x="720" y="400" width="230" height="64" rx="12" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <text x="835" y="428" text-anchor="middle" font-size="15" font-weight="700" fill="#e2e8f0">replayos CLI</text>
+    <text x="835" y="448" text-anchor="middle" font-size="12" fill="#94a3b8">traces, replay, compare</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#94a3b8">
+    <circle cx="40" cy="496" r="6" fill="#f59e0b"/><text x="54" y="500">raw event (may contain secrets)</text>
+    <circle cx="290" cy="496" r="6" fill="#34d399"/><text x="304" y="500">redacted event</text>
+    <circle cx="450" cy="496" r="6" fill="#22d3ee"/><text x="464" y="500">read request</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphNTgwNmE4Ny0zZDcyLTQxNTYtYTg2Zi01Y2Q2N2ZmMDhlNzUAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCDDlePzp8UFcHAzcWWrZlwAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxNjc5MGVkNi01YWFlLTQxNTktYTgwOC0zY2NjZDc2YzExOWNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoVY1CxFgmXbZ9mO/QgjycKAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggpp3EmBt8qv9AA7uvpcdLIf6wgr5ef5R42qJpHKkv5NakZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaLpPOniaHBgkn3FmgCqgzSgAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIA2rYdcwYSS0BTUQ64sYHE7aOCqMJEeYu17v0UcWC0kUZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSA9Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmE1ODA2YTg3LTNkNzItNDE1Ni1hODZmLTVjZDY3ZmYwOGU3NS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjNjNzcwYmUyLTY1OTgtNGFjNC1iMjM0LTU2N2NjMzNmZDE4NnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCmncSYG3yq/0ADu6+lx0sh/rCCvl5/lHjaomkcqS/k1qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggF42e9fYL6xjAYjyNcAPv0tKBz/RC+ZIhdP4f9b2VW7CiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg3N2GHhNO/UfdHMy7TY3nArM8KDzgpRlm6n9yT+y3NJl0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQONGYFDwi7JQKMcJGxyUVnAH+YJuO6uAZ+nT5kPSipdmSzeGbHVfiQuyH3AC1K/yD4NKc+5SSvw0KVbQbXXLrKs=</c2pa:manifest></metadata></svg>
