@@ -45,7 +45,7 @@ See `AGENTS.md` for conventions and `README.md` for the quickstart.
 ## Next — TypeScript SDK (M10)
 
 - [x] **M10a Package & types**: `packages/sdk-typescript/` (`package.json`, `tsconfig.json`, `src/types.ts` matching `packages/core`).
-- [ ] **M10b Client-side redaction**: `src/redaction.ts` for best-effort `[REDACTED:<type>]` scrubbing.
+- [x] **M10b Client-side redaction**: `src/redaction.ts` for best-effort `[REDACTED:<type>]` scrubbing.
 - [ ] **M10c Client & transport**: `ReplayClient`, `TraceRecorder`, batching, and failure-safe `fetch` transport (`src/client.ts`, `src/index.ts`).
 - [ ] **M10d Tests & CI**: `tests/sdk.test.ts` (`node:test`), `typecheck`, and CI workflow job.
 

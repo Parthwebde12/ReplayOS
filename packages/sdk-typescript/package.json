@@ -20,7 +20,8 @@
   },
   "scripts": {
     "build": "tsc",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "npm run build && tsc --noEmit -p tsconfig.test.json",
+    "test": "npm run build && node --test tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
