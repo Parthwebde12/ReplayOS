@@ -27,7 +27,7 @@ def _seed_trace(repo: StorageRepository, trace_id: str, tool_name: str = "read_f
     now = datetime(2026, 1, 1, 12, 0, 0, tzinfo=UTC)
     events = [
         Event(
-            event_id=str(uuid.uuid4()),
+            event_id=uuid.uuid4(),
             trace_id=trace_id,
             span_id="span-1",
             sequence=1,
@@ -36,7 +36,7 @@ def _seed_trace(repo: StorageRepository, trace_id: str, tool_name: str = "read_f
             payload=ToolCallPayload(tool_name=tool_name, arguments={"path": "a.py"}),
         ),
         Event(
-            event_id=str(uuid.uuid4()),
+            event_id=uuid.uuid4(),
             trace_id=trace_id,
             span_id="span-1",
             sequence=2,

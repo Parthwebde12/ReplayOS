@@ -15,6 +15,3 @@ dependencies = [
 
 [tool.setuptools]
 packages = ["mcp_server"]
-
-[tool.setuptools.package-dir]
-"mcp_server" = "."

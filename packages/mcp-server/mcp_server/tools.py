@@ -46,7 +46,7 @@ def _optional_int(args: dict[str, Any], key: str, default: int, *, minimum: int 
     value = args.get(key, default)
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise ValueError(f"'{key}' must be an integer >= {minimum}")
-    return value
+    return int(value)
 
 
 def build_read_only_tools(repo: StorageRepository) -> dict[str, ToolDefinition]:
