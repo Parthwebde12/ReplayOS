@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "replayos-mcp"
+version = "0.1.0"
+description = "ReplayOS read-only MCP server"
+requires-python = ">=3.12"
+dependencies = [
+    "replayos-core",
+    "replayos-storage",
+    "replayos-compare",
+]
+
+[tool.setuptools]
+packages = ["mcp_server"]
+
+[tool.setuptools.package-dir]
+"mcp_server" = "."

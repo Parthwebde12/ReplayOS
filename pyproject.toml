@@ -13,6 +13,7 @@ dependencies = [
     "replayos-cli",
     "replayos-replay",
     "replayos-compare",
+    "replayos-mcp",
 ]
 
 [dependency-groups]
@@ -32,6 +33,7 @@ members = [
     "packages/cli",
     "packages/replay",
     "packages/compare",
+    "packages/mcp-server",
 ]
 
 [tool.uv.sources]
@@ -42,6 +44,7 @@ replayos-sdk = { workspace = true }
 replayos-cli = { workspace = true }
 replayos-replay = { workspace = true }
 replayos-compare = { workspace = true }
+replayos-mcp = { workspace = true }
 
 [tool.pytest.ini_options]
 addopts = ["--import-mode=importlib"]
@@ -53,6 +56,7 @@ testpaths = [
     "packages/cli/tests",
     "packages/replay/tests",
     "packages/compare/tests",
+    "packages/mcp-server/tests",
     "tests",
 ]
 asyncio_mode = "auto"
@@ -65,7 +69,7 @@ target-version = "py312"
 select = ["E", "F", "I", "N"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "storage", "collector", "sdk_python", "cli", "replay", "compare"]
+known-first-party = ["core", "storage", "collector", "sdk_python", "cli", "replay", "compare", "mcp_server"]
 
 [tool.ruff.format]
 quote-style = "double"

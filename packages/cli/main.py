@@ -219,7 +219,23 @@ def _build_parser() -> argparse.ArgumentParser:
     compare_p.add_argument("--database-url", default=None)
     compare_p.set_defaults(func=_cmd_compare)
 
+    mcp_p = sub.add_parser("mcp", help="Start the read-only MCP server over stdio")
+    mcp_p.add_argument("--database-url", default=None)
+    mcp_p.set_defaults(func=_cmd_mcp)
+
     return parser
+
+
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    from mcp_server import create_server
+
+    repo, engine = _build_repo(args.database_url)
+    try:
+        server = create_server(repo)
+        server.serve_stdio()
+        return 0
+    finally:
+        engine.dispose()  # type: ignore[attr-defined]
 
 
 def main(argv: Sequence[str] | None = None) -> int:

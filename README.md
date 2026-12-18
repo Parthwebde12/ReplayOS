@@ -73,6 +73,7 @@ Event types: `model_call`, `model_response`, `tool_call`, `tool_result`, `error`
 | `replayos traces delete <id>` / `prune --older-than DAYS` | Delete traces (asks first unless `--yes`) |
 | `replayos replay <id> --mode inspect` | Step through a trace |
 | `replayos compare <a> <b>` | Diff two traces |
+| `replayos mcp` | Start the read-only MCP server over `stdio` |
 
 ## Project structure
 
@@ -85,7 +86,24 @@ Event types: `model_call`, `model_response`, `tool_call`, `tool_result`, `error`
 | `packages/replay` | `inspect`, `mock` and gated `live` replay |
 | `packages/compare` | Tool-call alignment and diffing |
 | `packages/cli` | The `replayos` command |
+| `packages/mcp-server` | Read-only `stdio` MCP server |
 | `apps/dashboard` | Next.js trace viewer |
+
+## Read-Only MCP Server
+
+ReplayOS includes a read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server over `stdio` (JSON-RPC 2.0, stdlib-only):
+
+```bash
+uv run replayos mcp
+```
+
+Exposed read-only tools:
+- `list_traces(limit, offset)` — list recorded traces and metadata
+- `get_trace(trace_id, include_events)` — inspect a trace and its ordered events
+- `get_trace_summary(trace_id)` — get event counts, tool calls, and duration
+- `compare_traces(trace_id_a, trace_id_b)` — align and diff two recorded traces
+
+All trace and diff payloads are wrapped with `"untrusted_data": true` and an explicit notice so consuming agents treat recorded content as data, never as instructions. No tool executes code, replays runs, or mutates traces.
 
 ## Status
 
@@ -96,7 +114,7 @@ ReplayOS is an MVP (v0.1.0). Known limits:
 - The dashboard has no comparison view.
 - Redaction is pattern-based and best effort, so review traces before sharing them.
 
-Planned: OTLP ingestion, PostgreSQL, TypeScript SDK, MCP server, loop detection. See [ROADMAP.md](ROADMAP.md).
+Planned: OTLP ingestion, PostgreSQL, TypeScript SDK, loop detection. See [ROADMAP.md](ROADMAP.md).
 
 ## Development
 
