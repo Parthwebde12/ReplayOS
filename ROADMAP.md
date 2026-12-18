@@ -51,6 +51,15 @@ See `AGENTS.md` for conventions and `README.md` for the quickstart.
 
 ---
 
+## Next — Read-Only MCP Server (M11)
+
+- [x] **M11a Package & workspace**: `packages/mcp-server/` (`replayos-mcp`) registered in root `pyproject.toml`.
+- [x] **M11b Stdlib stdio JSON-RPC 2.0 server**: `initialize`, `notifications/initialized`, `tools/list`, `tools/call` over `stdio` (zero new dependencies).
+- [x] **M11c Read-only tools & untrusted-data boundary**: `list_traces`, `get_trace`, `get_trace_summary`, and `compare_traces` with all trace/diff outputs wrapped as untrusted data (`untrusted_data: true`).
+- [x] **M11d CLI & tests**: `replayos mcp` command in `packages/cli` and unit/protocol tests in `packages/mcp-server/tests/`.
+
+---
+
 ## Post-MVP (Deferred)
 
-- OTLP HTTP/JSON ingestion adapter, PostgreSQL + `docker compose`, non-git hash snapshots, read-only MCP server, and full OSS/ADR docs.
+- OTLP HTTP/JSON ingestion adapter, PostgreSQL + `docker compose`, non-git hash snapshots, and full OSS/ADR docs.
