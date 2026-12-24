@@ -542,7 +542,6 @@
       { id: "replay", num: "03", label: "Replay Modes" },
       { id: "cli", num: "04", label: "CLI Reference" },
       { id: "security", num: "05", label: "Security & MCP" },
-      { id: "hosting", num: "06", label: "Hosting" },
     ];
 
     const SHELLS = {
@@ -749,7 +748,7 @@
                     <span>View Repository</span><span>↗</span>
                   </a>
                   <a className="btn" href={GITHUB_PROFILE} target="_blank" rel="noreferrer">
-                    <span>GitHub Profile (@Parthwebde12)</span><span>↗</span>
+                    <span>GitHub Profile</span><span>↗</span>
                   </a>
                 </div>
               </div>
@@ -894,24 +893,6 @@ with ReplayClient(token=token) as client:
                   redacts secrets in both the SDK and the collector before persistence.
                 </p>
                 <CodeBox label="start read-only mcp server" code="uv run replayos mcp" onCopy={notify} />
-              </section>
-
-              <section className="section" id="hosting">
-                <div className="sec-head">
-                  <div className="sec-title-wrap">
-                    <span className="sec-num">06</span>
-                    <h2>Hosting This Page</h2>
-                  </div>
-                </div>
-                <p>
-                  Serve <code className="inline">apps/setup-guide</code> directly on GitHub Pages, Vercel, Netlify,
-                  or Cloudflare Pages with <strong>no build command</strong>.
-                </p>
-                <CodeBox
-                  label="local preview"
-                  code="python -m http.server 8080 --directory apps/setup-guide"
-                  onCopy={notify}
-                />
               </section>
 
               <footer>
