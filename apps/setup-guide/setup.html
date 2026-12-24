@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReplayOS — Setup &amp; Reference</title>
+  <meta name="description" content="Setup checklist, Python SDK example, CLI reference, and read-only MCP server guide for ReplayOS." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --bg: #0e0f10;
+      --surface: #141618;
+      --surface-alt: #1a1d21;
+      --line: #272a2e;
+      --line-strong: #3b4047;
+      --ink: #f1efe9;
+      --ink-muted: #9a988f;
+      --ink-dim: #6c6b65;
+      --amber: #e5a00d;
+      --green: #3fb950;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--ink); text-decoration: none; }
+    a:hover { color: var(--amber); }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 10px;
+      height: 10px;
+      background: var(--amber);
+      display: inline-block;
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .nav a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      padding: 7px 12px;
+      border: 1px solid transparent;
+    }
+    .nav a:hover { color: var(--ink); border-color: var(--line); }
+    .nav a.active {
+      color: var(--amber);
+      border-color: var(--line-strong);
+      background: var(--surface);
+    }
+
+    .frame {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      min-height: calc(100vh - 60px);
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      padding: 28px 0;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .nav-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+      padding: 0 20px 8px;
+    }
+    .side-link {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 20px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      border-left: 2px solid transparent;
+    }
+    .side-link:hover { color: var(--ink); background: var(--surface); }
+    .side-idx { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); }
+
+    .progress-box {
+      border-top: 1px solid var(--line);
+      padding: 18px 20px 0;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .progress-track { height: 4px; background: var(--line); }
+    .progress-fill { height: 100%; background: var(--green); transition: width 0.25s ease; }
+
+    main { min-width: 0; }
+
+    .page-head {
+      padding: 40px 44px 32px;
+      border-bottom: 1px solid var(--line);
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .page-head h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 3.2vw, 2.6rem);
+      letter-spacing: -0.03em;
+    }
+    .page-head p { margin: 0; color: var(--ink-muted); max-width: 60ch; }
+
+    .section {
+      padding: 36px 44px;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 70px;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .sec-title { display: flex; align-items: baseline; gap: 12px; }
+    .sec-num { font-family: var(--mono); font-size: 0.82rem; color: var(--amber); }
+    .sec-head h2 { margin: 0; font-size: 1.38rem; letter-spacing: -0.02em; }
+    .section p { color: var(--ink-muted); margin: 0 0 14px; font-size: 0.94rem; }
+
+    .tabs { display: inline-flex; border: 1px solid var(--line); }
+    .tab {
+      background: var(--bg);
+      color: var(--ink-muted);
+      border: none;
+      border-right: 1px solid var(--line);
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .tab:last-child { border-right: none; }
+    .tab.active { background: var(--amber); color: #0e0f10; font-weight: 600; }
+
+    .step-row {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+    }
+    .step-row:last-child { border-bottom: 1px solid var(--line); }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+    .step-row.done .checkbox {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0e0f10;
+      font-weight: 700;
+    }
+    .step-title { font-weight: 600; font-size: 0.95rem; }
+    .step-row.done .step-title { color: var(--green); }
+
+    .code-box { border: 1px solid var(--line); background: #0a0b0c; margin: 10px 0 6px; }
+    .code-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--ink); border-color: var(--amber); }
+    .copy-btn.ok { color: var(--green); border-color: var(--green); }
+    pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: #e6e4dd;
+    }
+    code.inline {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 1px 5px;
+      color: #f1efe9;
+    }
+
+    .table-wrap { border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+    th {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-dim);
+      background: var(--surface);
+    }
+    tr:last-child td { border-bottom: none; }
+
+    footer {
+      padding: 28px 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+    }
+    .footer-links { display: flex; gap: 20px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-alt);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      z-index: 100;
+    }
+
+    @media (max-width: 900px) {
+      .frame { grid-template-columns: 1fr; border-left: none; border-right: none; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .page-head, .section, footer { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const GITHUB_PROFILE = "https://github.com/Parthwebde12";
+    const GITHUB_REPO = "https://github.com/Parthwebde12/ReplayOS";
+
+    const SHELLS = {
+      powershell: {
+        label: "PowerShell",
+        activate: "Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned; .\\.venv\\Scripts\\Activate.ps1",
+      },
+      bash: {
+        label: "Bash / macOS",
+        activate: "source .venv/bin/activate",
+      },
+    };
+
+    const CLI_ROWS = [
+      ["replayos serve", "Start the local FastAPI collector on 127.0.0.1:8742"],
+      ["replayos traces list", "List all recorded traces"],
+      ["replayos traces show <id>", "Show event timeline for a trace"],
+      ["replayos traces delete <id>", "Delete a trace and its file snapshots (--yes to skip prompt)"],
+      ["replayos traces prune --older-than DAYS", "Remove traces older than DAYS"],
+      ["replayos replay <id> --mode inspect", "Step through a trace in read-only mode"],
+      ["replayos compare <a> <b>", "Align and diff two traces by tool-call sequence"],
+      ["replayos mcp", "Start the read-only stdio MCP server (JSON-RPC 2.0)"],
+    ];
+
+    function CodeBox({ label, code, onCopy }) {
+      const [ok, setOk] = useState(false);
+      const copy = async () => {
+        try {
+          await navigator.clipboard.writeText(code);
+          setOk(true);
+          onCopy("Copied");
+          setTimeout(() => setOk(false), 1400);
+        } catch {
+          onCopy("Copy failed");
+        }
+      };
+      return (
+        <div className="code-box">
+          <div className="code-top">
+            <span>{label}</span>
+            <button className={`copy-btn ${ok ? "ok" : ""}`} onClick={copy}>
+              {ok ? "COPIED" : "COPY"}
+            </button>
+          </div>
+          <pre><code>{code}</code></pre>
+        </div>
+      );
+    }
+
+    function App() {
+      const [shell, setShell] = useState("powershell");
+      const [done, setDone] = useState({});
+      const [toast, setToast] = useState("");
+
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(""), 1500);
+      };
+
+      const steps = [
+        { k: "sync", t: "Install Python dependencies with uv", l: "shell", c: "uv sync" },
+        { k: "venv", t: "Activate virtual environment (optional)", l: SHELLS[shell].label, c: SHELLS[shell].activate },
+        { k: "serve", t: "Start the local collector (creates .replayos/token)", l: "shell", c: "uv run replayos serve" },
+        { k: "demo", t: "Record a demo run in a second terminal", l: "shell", c: "uv run python examples/demo.py" },
+        { k: "inspect", t: "List and inspect the recorded trace", l: "shell", c: "uv run replayos traces list\nuv run replayos traces show <trace-id>\nuv run replayos replay <trace-id> --mode inspect" },
+      ];
+
+      const count = steps.filter((s) => done[s.k]).length;
+      const pct = Math.round((count / steps.length) * 100);
+
+      return (
+        <div>
+          <header className="header">
+            <div className="header-inner">
+              <a className="brand" href="index.html">
+                <span className="brand-mark" />
+                <span>ReplayOS</span>
+              </a>
+              <nav className="nav">
+                <a href="index.html">Overview</a>
+                <a className="active" href="setup.html">Setup &amp; Reference</a>
+                <a href={GITHUB_REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
+              </nav>
+            </div>
+          </header>
+
+          <div className="frame">
+            <aside className="sidebar">
+              <div>
+                <div className="nav-label">On This Page</div>
+                <a className="side-link" href="#quickstart"><span>Local Setup</span><span className="side-idx">01</span></a>
+                <a className="side-link" href="#sdk"><span>Python SDK</span><span className="side-idx">02</span></a>
+                <a className="side-link" href="#cli"><span>CLI Reference</span><span className="side-idx">03</span></a>
+                <a className="side-link" href="#mcp"><span>MCP &amp; Checks</span><span className="side-idx">04</span></a>
+              </div>
+              <div className="progress-box">
+                <div className="progress-meta">
+                  <span>CHECKLIST</span>
+                  <span>{count}/{steps.length}</span>
+                </div>
+                <div className="progress-track">
+                  <div className="progress-fill" style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+            </aside>
+
+            <main>
+              <div className="page-head">
+                <div className="kicker">Setup &amp; Reference</div>
+                <h1>Get running locally in minutes</h1>
+                <p>Requires Python 3.12+ and uv. Node.js 22+ is only needed for the optional Next.js trace dashboard.</p>
+              </div>
+
+              <section className="section" id="quickstart">
+                <div className="sec-head">
+                  <div className="sec-title">
+                    <span className="sec-num">01</span>
+                    <h2>Local Setup</h2>
+                  </div>
+                  <div className="tabs">
+                    {Object.entries(SHELLS).map(([k, v]) => (
+                      <button
+                        key={k}
+                        className={`tab ${shell === k ? "active" : ""}`}
+                        onClick={() => setShell(k)}
+                      >
+                        {v.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p>Click any step header to mark it complete.</p>
+                {steps.map((s) => (
+                  <div key={s.k} className={`step-row ${done[s.k] ? "done" : ""}`}>
+                    <div className="step-head" onClick={() => setDone((p) => ({ ...p, [s.k]: !p[s.k] }))}>
+                      <div className="checkbox">{done[s.k] ? "✓" : ""}</div>
+                      <div className="step-title">{s.t}</div>
+                    </div>
+                    <CodeBox label={s.l} code={s.c} onCopy={notify} />
+                  </div>
+                ))}
+              </section>
+
+              <section className="section" id="sdk">
+                <div className="sec-head">
+                  <div className="sec-title">
+                    <span className="sec-num">02</span>
+                    <h2>Python SDK</h2>
+                  </div>
+                </div>
+                <p>
+                  <code className="inline">ReplayClient</code> batches events safely and never crashes your agent.
+                  Ingestion is idempotent on <code className="inline">event_id</code>.
+                </p>
+                <CodeBox
+                  label="python"
+                  onCopy={notify}
+                  code={`from pathlib import Path
+from sdk_python import ReplayClient
+
+token = Path(".replayos/token").read_text(encoding="utf-8").strip()
+
+with ReplayClient(token=token) as client:
+    trace = client.start_trace()
+    trace.record_model_call("gpt-4o", [{"role": "user", "content": "Fix the bug"}])
+    trace.record_tool_call("read_file", {"path": "app.py"})
+    trace.record_tool_result("read_file", output="...", duration_ms=3)
+    trace.record_error("ValueError", "bad input")`}
+                />
+              </section>
+
+              <section className="section" id="cli">
+                <div className="sec-head">
+                  <div className="sec-title">
+                    <span className="sec-num">03</span>
+                    <h2>CLI Reference</h2>
+                  </div>
+                </div>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr><th>Command</th><th>Description</th></tr>
+                    </thead>
+                    <tbody>
+                      {CLI_ROWS.map(([c, d]) => (
+                        <tr key={c}>
+                          <td><code className="inline">{c}</code></td>
+                          <td style={{ color: "var(--ink-muted)" }}>{d}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section className="section" id="mcp">
+                <div className="sec-head">
+                  <div className="sec-title">
+                    <span className="sec-num">04</span>
+                    <h2>Read-Only MCP &amp; Checks</h2>
+                  </div>
+                </div>
+                <p>Start the read-only stdio MCP server or run the repository test and lint suite:</p>
+                <CodeBox label="mcp server" code="uv run replayos mcp" onCopy={notify} />
+                <CodeBox
+                  label="quality checks"
+                  code={"uv run pytest\nuv run ruff check . && uv run ruff format --check .\nuv run mypy ."}
+                  onCopy={notify}
+                />
+              </section>
+
+              <footer>
+                <span>ReplayOS — Setup &amp; Reference</span>
+                <div className="footer-links">
+                  <a href="index.html">← Overview</a>
+                  <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer">GitHub Profile</a>
+                  <a href={GITHUB_REPO} target="_blank" rel="noreferrer">Repository</a>
+                </div>
+              </footer>
+            </main>
+          </div>
+
+          {toast && <div className="toast">{toast}</div>}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
