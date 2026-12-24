@@ -3,90 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ReplayOS — Interactive Setup & Docs</title>
-  <meta name="description" content="Advanced interactive React setup guide, SDK explorer, replay mode simulator, CLI reference, and hosting guide for ReplayOS." />
+  <title>ReplayOS — Field Manual &amp; Setup</title>
+  <meta name="description" content="Standalone setup guide, CLI reference, SDK quickstart, replay modes, and hosting instructions for ReplayOS." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     :root {
-      --bg: #07090f;
-      --bg-surface: rgba(14, 19, 30, 0.72);
-      --bg-card: rgba(20, 27, 42, 0.68);
-      --bg-code: #0a0e17;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-hover: rgba(96, 165, 250, 0.45);
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #60a5fa;
-      --accent-2: #34d399;
-      --accent-3: #a78bfa;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --glow: rgba(96, 165, 250, 0.18);
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --radius: 14px;
+      --bg: #0e0f10;
+      --surface: #141618;
+      --surface-alt: #191c1f;
+      --line: #272a2e;
+      --line-strong: #3a3f45;
+      --ink: #f1efe9;
+      --ink-muted: #9a988f;
+      --ink-dim: #6c6b65;
+      --amber: #e5a00d;
+      --amber-dim: rgba(229, 160, 13, 0.14);
+      --green: #3fb950;
+      --green-dim: rgba(63, 185, 80, 0.14);
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: var(--font-sans);
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      font-family: var(--sans);
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
     }
 
-    /* Ambient animated background */
-    .ambient {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(96, 165, 250, 0.16), transparent 38%),
-        radial-gradient(circle at 85% 20%, rgba(167, 139, 250, 0.14), transparent 40%),
-        radial-gradient(circle at 50% 85%, rgba(52, 211, 153, 0.12), transparent 42%);
-      animation: drift 18s ease-in-out infinite alternate;
-    }
-    .grid-bg {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: radial-gradient(circle at center, black 35%, transparent 90%);
-    }
-    @keyframes drift {
-      0% { transform: scale(1) translate(0, 0); }
-      100% { transform: scale(1.06) translate(-1.5%, 1.5%); }
-    }
+    a { color: var(--ink); text-decoration: none; }
+    a:hover { color: var(--amber); }
 
-    /* Top Nav */
-    .topbar {
+    /* Header */
+    .header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      background: rgba(7, 9, 15, 0.72);
-      border-bottom: 1px solid var(--border);
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
     }
-    .topbar-inner {
-      max-width: 1280px;
+    .header-inner {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 0 24px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -95,581 +64,553 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      font-size: 1.12rem;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
     }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-3), var(--accent-2));
-      display: grid;
-      place-items: center;
-      color: #050811;
-      font-weight: 900;
-      font-size: 1rem;
-      box-shadow: 0 0 24px rgba(96, 165, 250, 0.35);
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      background: var(--amber);
+      display: inline-block;
     }
-    .brand-badge {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(52, 211, 153, 0.14);
-      color: var(--accent-2);
-      border: 1px solid rgba(52, 211, 153, 0.3);
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
+      border-left: 1px solid var(--line);
+      padding-left: 10px;
     }
-    .search-trigger {
+    .header-links {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 7px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.6);
-      color: var(--text-muted);
-      cursor: pointer;
+      gap: 14px;
       font-size: 0.85rem;
-      transition: border-color 0.15s, background 0.15s;
     }
-    .search-trigger:hover {
-      border-color: var(--border-hover);
-      color: var(--text);
+    .hdr-link {
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid transparent;
     }
-    .kbd {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      padding: 2px 6px;
-      border-radius: 5px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text-dim);
+    .hdr-link:hover {
+      color: var(--ink);
+      border-color: var(--line);
     }
+    .search-btn {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--surface);
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    .search-btn:hover { color: var(--ink); border-color: var(--line-strong); }
 
-    /* Main Shell */
+    /* Layout */
     .shell {
-      max-width: 1280px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 28px 24px 80px;
       display: grid;
-      grid-template-columns: 245px 1fr;
-      gap: 32px;
-      align-items: start;
+      grid-template-columns: 240px 1fr;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      min-height: calc(100vh - 58px);
     }
 
     /* Sidebar */
     .sidebar {
+      border-right: 1px solid var(--line);
+      padding: 24px 0;
       position: sticky;
-      top: 78px;
+      top: 58px;
+      height: calc(100vh - 58px);
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      justify-content: space-between;
     }
-    .nav-card {
-      background: var(--bg-surface);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .nav-title {
-      font-size: 0.7rem;
-      font-weight: 700;
+    .nav-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--text-dim);
-      padding: 4px 10px 6px;
+      letter-spacing: 0.1em;
+      color: var(--ink-dim);
+      padding: 0 20px 8px;
     }
-    .nav-btn {
+    .nav-item {
       width: 100%;
       text-align: left;
       background: transparent;
       border: none;
-      color: var(--text-muted);
-      font-family: inherit;
+      border-left: 2px solid transparent;
+      color: var(--ink-muted);
+      font-family: var(--sans);
       font-size: 0.88rem;
-      font-weight: 500;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 8px 20px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 9px;
-      transition: all 0.15s;
+      justify-content: space-between;
     }
-    .nav-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-    .nav-btn.active {
-      color: var(--text);
-      background: linear-gradient(90deg, rgba(96, 165, 250, 0.18), rgba(167, 139, 250, 0.08));
-      border-left: 2px solid var(--accent);
+    .nav-item:hover { color: var(--ink); background: var(--surface); }
+    .nav-item.active {
+      color: var(--amber);
+      border-left-color: var(--amber);
+      background: var(--surface);
+      font-weight: 600;
+    }
+    .nav-idx {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
     }
 
-    /* Progress bar in sidebar */
-    .progress-wrap { padding: 4px 6px; }
+    .sidebar-box {
+      border-top: 1px solid var(--line);
+      padding: 18px 20px 0;
+    }
     .progress-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
     }
-    .progress-track {
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
+    .progress-bar {
+      height: 4px;
+      background: var(--line);
+      width: 100%;
     }
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.3s ease;
+      background: var(--green);
+      transition: width 0.25s ease;
     }
 
-    /* Hero */
+    /* Main */
+    main { min-width: 0; }
+
     .hero {
-      position: relative;
-      padding: 36px 34px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, rgba(17, 24, 39, 0.88), rgba(15, 23, 42, 0.65));
-      border: 1px solid var(--border);
-      backdrop-filter: blur(16px);
-      overflow: hidden;
-      margin-bottom: 28px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      padding: 44px 40px 36px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 32px;
+      align-items: end;
     }
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: 20px;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(96, 165, 250, 0.45), rgba(167, 139, 250, 0.25), rgba(52, 211, 153, 0.3));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(96, 165, 250, 0.12);
-      border: 1px solid rgba(96, 165, 250, 0.28);
-      margin-bottom: 14px;
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 12px;
     }
     .hero h1 {
-      margin: 0 0 12px;
-      font-size: clamp(2rem, 3.6vw, 3rem);
-      line-height: 1.1;
-      letter-spacing: -0.04em;
-      background: linear-gradient(120deg, #ffffff 30%, #93c5fd 70%, #6ee7b7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      margin: 0 0 14px;
+      font-size: clamp(2.1rem, 3.8vw, 3.2rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 700;
     }
     .hero p {
-      margin: 0 0 22px;
-      max-width: 64ch;
-      color: var(--text-muted);
-      font-size: 1.03rem;
+      margin: 0;
+      color: var(--ink-muted);
+      max-width: 54ch;
+      font-size: 0.98rem;
     }
-    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-left: 1px solid var(--line);
+      padding-left: 28px;
+    }
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 0.9rem;
+      justify-content: space-between;
+      padding: 11px 16px;
+      font-size: 0.88rem;
       font-weight: 600;
-      font-family: inherit;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
       cursor: pointer;
-      border: 1px solid var(--border);
-      background: rgba(30, 41, 59, 0.7);
-      color: var(--text);
-      transition: all 0.16s;
-      text-decoration: none;
+      font-family: var(--sans);
     }
-    .btn:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+    .btn:hover { border-color: var(--amber); color: var(--amber); }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #3b82f6);
-      border-color: transparent;
-      color: #050811;
-      box-shadow: 0 8px 28px rgba(59, 130, 246, 0.35);
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0e0f10;
     }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:hover { background: #f0ae1e; border-color: #f0ae1e; color: #0e0f10; }
 
-    /* Stats strip */
-    .stats {
+    /* Spec strip */
+    .spec-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 14px;
-      margin-bottom: 28px;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--line);
     }
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      backdrop-filter: blur(10px);
+    .spec-cell {
+      padding: 16px 24px;
+      border-right: 1px solid var(--line);
     }
-    .stat-val { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
-    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+    .spec-cell:last-child { border-right: none; }
+    .spec-key {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-dim);
+      margin-bottom: 4px;
+    }
+    .spec-val { font-family: var(--mono); font-size: 0.9rem; font-weight: 600; }
 
-    /* Sections & Cards */
+    /* Sections */
     .section {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px 28px;
-      margin-bottom: 24px;
-      backdrop-filter: blur(12px);
+      padding: 36px 40px;
+      border-bottom: 1px solid var(--line);
     }
-    .section-head {
+    .sec-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
     }
-    .section-head h2 {
+    .sec-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--amber);
+    }
+    .sec-head h2 {
       margin: 0;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       letter-spacing: -0.02em;
     }
-    .section p { color: var(--text-muted); margin: 0 0 12px; }
+    .section p { color: var(--ink-muted); margin: 0 0 14px; font-size: 0.94rem; }
 
     /* Tabs */
     .tabs {
       display: inline-flex;
-      padding: 4px;
-      border-radius: 10px;
-      background: rgba(10, 14, 23, 0.9);
-      border: 1px solid var(--border);
-      gap: 4px;
+      border: 1px solid var(--line);
     }
     .tab {
+      background: var(--bg);
+      color: var(--ink-muted);
       border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 7px;
+      border-right: 1px solid var(--line);
+      padding: 6px 14px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
       cursor: pointer;
-      transition: all 0.15s;
     }
+    .tab:last-child { border-right: none; }
     .tab.active {
-      background: rgba(96, 165, 250, 0.2);
-      color: var(--text);
+      background: var(--amber);
+      color: #0e0f10;
+      font-weight: 600;
     }
 
-    /* Code block */
+    /* Code */
     .code-box {
-      background: var(--bg-code);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      margin: 10px 0 16px;
+      border: 1px solid var(--line);
+      background: #0a0b0c;
+      margin: 10px 0 14px;
     }
     .code-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 7px 14px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid var(--border);
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-dim);
+      align-items: center;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--ink-dim);
     }
     .copy-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-family: var(--font-sans);
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 6px;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-muted);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
       cursor: pointer;
-      transition: all 0.15s;
     }
-    .copy-btn:hover { color: var(--text); border-color: var(--border-hover); }
-    .copy-btn.ok { color: var(--accent-2); border-color: rgba(52, 211, 153, 0.45); }
+    .copy-btn:hover { color: var(--ink); border-color: var(--amber); }
+    .copy-btn.ok { color: var(--green); border-color: var(--green); }
     pre {
       margin: 0;
       padding: 14px 16px;
       overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.84rem;
       line-height: 1.55;
-      color: #e2e8f0;
+      color: #e6e4dd;
     }
     code.inline {
-      font-family: var(--font-mono);
+      font-family: var(--mono);
       font-size: 0.84em;
-      background: rgba(255, 255, 255, 0.07);
-      padding: 2px 6px;
-      border-radius: 5px;
-      color: #dbeafe;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 1px 5px;
+      color: #f1efe9;
     }
 
-    /* Checklist steps */
-    .step-item {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      background: rgba(10, 14, 23, 0.45);
-      margin-bottom: 12px;
-      transition: border-color 0.15s;
+    /* Steps */
+    .step-row {
+      border-top: 1px solid var(--line);
+      padding: 14px 0;
     }
-    .step-item.done { border-color: rgba(52, 211, 153, 0.4); background: rgba(52, 211, 153, 0.05); }
-    .step-header {
+    .step-row:last-child { border-bottom: 1px solid var(--line); }
+    .step-head {
       display: flex;
       align-items: center;
       gap: 12px;
       cursor: pointer;
       user-select: none;
     }
-    .check {
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
-      border: 1px solid var(--border-hover);
+    .checkbox {
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--line-strong);
       display: grid;
       place-items: center;
-      font-size: 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
       flex-shrink: 0;
-      background: rgba(255, 255, 255, 0.03);
     }
-    .step-item.done .check {
-      background: var(--accent-2);
-      border-color: var(--accent-2);
-      color: #050811;
-      font-weight: 800;
+    .step-row.done .checkbox {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0e0f10;
+      font-weight: 700;
     }
-    .step-title { font-weight: 600; font-size: 0.98rem; }
+    .step-title { font-weight: 600; font-size: 0.94rem; }
+    .step-row.done .step-title { color: var(--green); }
 
-    /* Cards Grid */
-    .grid-3 {
+    /* Grid blocks */
+    .split-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
     }
-    .mini-card {
-      background: rgba(10, 14, 23, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      transition: transform 0.15s, border-color 0.15s;
+    .cell {
+      padding: 18px;
+      border-right: 1px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
     }
-    .mini-card:hover { transform: translateY(-2px); border-color: var(--border-hover); }
-    .mini-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35); }
-    .mini-card h4 { margin: 0 0 6px; font-size: 0.96rem; }
-    .mini-card p { margin: 0; font-size: 0.84rem; color: var(--text-muted); }
-
-    /* Architecture flow */
-    .flow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin: 14px 0;
+    .cell:last-child { border-right: none; }
+    .cell.selected {
+      background: var(--surface-alt);
+      outline: 2px solid var(--amber);
+      outline-offset: -2px;
     }
-    .flow-node {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(20, 27, 42, 0.9);
-      border: 1px solid var(--border);
-      font-size: 0.84rem;
-      font-weight: 600;
+    .cell-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
     }
-    .flow-arrow { color: var(--accent); font-weight: 800; }
+    .cell h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 0.96rem; }
+    .cell p { margin: 0; font-size: 0.84rem; color: var(--ink-muted); }
 
     /* Table */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: rgba(10, 14, 23, 0.7); color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; }
+    .table-wrap { border: 1px solid var(--line); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+    th {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-dim);
+      background: var(--surface);
+    }
     tr:last-child td { border-bottom: none; }
 
-    /* Modal (Ctrl+K) */
-    .modal-backdrop {
+    /* Footer */
+    footer {
+      padding: 28px 40px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--ink-dim);
+    }
+    .footer-links { display: flex; gap: 18px; }
+
+    /* Palette Modal */
+    .modal-bg {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(2, 6, 23, 0.72);
-      backdrop-filter: blur(6px);
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.75);
       display: grid;
       place-items: start center;
       padding-top: 12vh;
     }
     .modal {
-      width: min(560px, 92vw);
-      background: #0f172a;
-      border: 1px solid var(--border-hover);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      width: min(520px, 92vw);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
     }
     .modal input {
       width: 100%;
-      padding: 16px 18px;
+      padding: 14px 16px;
       border: none;
-      border-bottom: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
-      font-size: 1rem;
-      font-family: inherit;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.9rem;
       outline: none;
     }
-    .modal-list { max-height: 300px; overflow-y: auto; padding: 8px; }
     .modal-item {
       width: 100%;
       text-align: left;
       background: transparent;
       border: none;
-      color: var(--text-muted);
-      padding: 10px 12px;
-      border-radius: 8px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-muted);
+      padding: 11px 16px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
-      font-family: inherit;
-      font-size: 0.9rem;
     }
-    .modal-item:hover { background: rgba(96, 165, 250, 0.16); color: var(--text); }
+    .modal-item:hover { background: var(--surface-alt); color: var(--amber); }
 
-    /* Toast */
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
-      z-index: 120;
-      padding: 10px 16px;
-      border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid rgba(52, 211, 153, 0.5);
-      color: var(--accent-2);
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-alt);
+      border: 1px solid var(--green);
+      color: var(--green);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 8px 14px;
+      z-index: 100;
     }
 
     @media (max-width: 920px) {
-      .shell { grid-template-columns: 1fr; }
-      .sidebar { position: static; }
-      .hero { padding: 26px 22px; }
+      .shell { grid-template-columns: 1fr; border-left: none; border-right: none; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .hero { grid-template-columns: 1fr; padding: 28px 20px; }
+      .hero-actions { border-left: none; padding-left: 0; }
+      .spec-strip { grid-template-columns: repeat(2, 1fr); }
+      .split-3 { grid-template-columns: 1fr; }
+      .cell { border-right: none; border-bottom: 1px solid var(--line); }
+      .section { padding: 28px 20px; }
     }
   </style>
 </head>
 <body>
-  <div class="ambient"></div>
-  <div class="grid-bg"></div>
   <div id="root"></div>
 
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
+    const GITHUB_PROFILE = "https://github.com/Parthwebde12";
+    const GITHUB_REPO = "https://github.com/Parthwebde12/ReplayOS";
+
     const SECTIONS = [
-      { id: "setup", label: "Interactive Setup", icon: "🚀" },
-      { id: "sdk", label: "Python SDK", icon: "🐍" },
-      { id: "replay", label: "Replay Modes", icon: "⏪" },
-      { id: "cli", label: "CLI Reference", icon: "⌨️" },
-      { id: "architecture", label: "Architecture", icon: "🧩" },
-      { id: "security", label: "Security & MCP", icon: "🛡️" },
-      { id: "hosting", label: "Hosting Guide", icon: "🌐" },
+      { id: "setup", num: "01", label: "Local Setup" },
+      { id: "sdk", num: "02", label: "Python SDK" },
+      { id: "replay", num: "03", label: "Replay Modes" },
+      { id: "cli", num: "04", label: "CLI Reference" },
+      { id: "security", num: "05", label: "Security & MCP" },
+      { id: "hosting", num: "06", label: "Hosting" },
     ];
 
-    const SHELL_COMMANDS = {
+    const SHELLS = {
       powershell: {
         label: "PowerShell",
         activate: "Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned; .\\.venv\\Scripts\\Activate.ps1",
-        serve: "uv run replayos serve",
-        demo: "uv run python examples/demo.py",
-        inspect: "uv run replayos traces list\nuv run replayos traces show <trace-id>\nuv run replayos replay <trace-id> --mode inspect",
       },
       bash: {
         label: "Bash / macOS",
         activate: "source .venv/bin/activate",
-        serve: "uv run replayos serve",
-        demo: "uv run python examples/demo.py",
-        inspect: "uv run replayos traces list\nuv run replayos traces show <trace-id>\nuv run replayos replay <trace-id> --mode inspect",
       },
     };
 
     const REPLAY_MODES = [
       {
         id: "inspect",
-        name: "inspect",
-        badge: "Default · Read-Only",
-        color: "#60a5fa",
-        summary: "Step through a recorded trace event by event. Zero tool execution, zero network calls.",
-        command: "uv run replayos replay <trace-id> --mode inspect",
-        details: [
-          "Safe to run on any untrusted or production-like trace.",
-          "Inspects prompts, model responses, tool inputs/outputs, and errors.",
-          "Recommended starting point for debugging failures.",
+        tag: "Default · Read-Only",
+        color: "var(--amber)",
+        summary: "Step through a recorded trace without executing tools or making network calls.",
+        cmd: "uv run replayos replay <trace-id> --mode inspect",
+        notes: [
+          "Safe on any recorded or imported trace.",
+          "Shows prompts, model responses, tool calls, tool results, and errors.",
         ],
       },
       {
         id: "mock",
-        name: "mock",
-        badge: "Safe Re-run",
-        color: "#34d399",
-        summary: "Re-runs agent logic against recorded tool responses. Mismatched calls are flagged as divergences.",
-        command: "uv run replayos replay <trace-id> --mode mock",
-        details: [
-          "Never falls back to calling real tools on mismatch.",
-          "Surfaces added, removed, or changed tool arguments clearly.",
+        tag: "Safe Re-run",
+        color: "var(--green)",
+        summary: "Re-run agent logic against recorded tool outputs. Divergences are surfaced explicitly.",
+        cmd: "uv run replayos replay <trace-id> --mode mock",
+        notes: [
+          "Never falls back to real tool execution on mismatch.",
           "Reproducible against recorded inputs (model outputs may still vary).",
         ],
       },
       {
         id: "live",
-        name: "live",
-        badge: "Explicitly Gated",
-        color: "#fbbf24",
-        summary: "Executes real tools with per-run user approval, an explicit allowlist, and a dry-run preview.",
-        command: "uv run replayos replay <trace-id> --mode live --dry-run",
-        details: [
-          "Never enabled by default config, env var alone, or MCP.",
-          "Requires confirming the allowlisted tools before execution.",
-          "Designed for controlled local reproduction only.",
+        tag: "Explicitly Gated",
+        color: "var(--ink-muted)",
+        summary: "Real tool execution requiring per-run approval, an allowlist, and a dry-run preview.",
+        cmd: "uv run replayos replay <trace-id> --mode live --dry-run",
+        notes: [
+          "Never enabled by default config, environment variable alone, or MCP.",
+          "Intended only for controlled local reproduction.",
         ],
       },
     ];
 
-    const CLI_ITEMS = [
+    const CLI_ROWS = [
       ["replayos serve", "Start the local FastAPI collector on 127.0.0.1:8742"],
-      ["replayos traces list", "List all locally recorded traces"],
-      ["replayos traces show <id>", "Show full event timeline for a trace"],
+      ["replayos traces list", "List all recorded traces"],
+      ["replayos traces show <id>", "Show event timeline for a trace"],
       ["replayos traces delete <id>", "Delete a trace and its file snapshots (--yes to skip prompt)"],
-      ["replayos traces prune --older-than DAYS", "Prune old traces and free local disk space"],
-      ["replayos replay <id> --mode inspect", "Step through a trace safely in read-only mode"],
-      ["replayos compare <a> <b>", "Diff two runs by tool-call sequence, outputs, errors & files"],
+      ["replayos traces prune --older-than DAYS", "Remove traces older than DAYS"],
+      ["replayos replay <id> --mode inspect", "Step through a trace in read-only mode"],
+      ["replayos compare <a> <b>", "Align and diff two traces by tool-call sequence"],
       ["replayos mcp", "Start the read-only stdio MCP server (JSON-RPC 2.0)"],
     ];
 
-    function CodeBlock({ title, code, onCopy }) {
-      const [copied, setCopied] = useState(false);
-      const handleCopy = async () => {
+    function CodeBox({ label, code, onCopy }) {
+      const [ok, setOk] = useState(false);
+      const copy = async () => {
         try {
           await navigator.clipboard.writeText(code);
-          setCopied(true);
-          onCopy("Copied to clipboard");
-          setTimeout(() => setCopied(false), 1400);
+          setOk(true);
+          onCopy("Copied");
+          setTimeout(() => setOk(false), 1400);
         } catch {
           onCopy("Copy failed");
         }
@@ -677,9 +618,9 @@
       return (
         <div className="code-box">
           <div className="code-top">
-            <span>{title}</span>
-            <button className={`copy-btn ${copied ? "ok" : ""}`} onClick={handleCopy}>
-              {copied ? "✓ Copied" : "Copy"}
+            <span>{label}</span>
+            <button className={`copy-btn ${ok ? "ok" : ""}`} onClick={copy}>
+              {ok ? "COPIED" : "COPY"}
             </button>
           </div>
           <pre><code>{code}</code></pre>
@@ -689,186 +630,192 @@
 
     function App() {
       const [shell, setShell] = useState("powershell");
-      const [activeSection, setActiveSection] = useState("setup");
-      const [selectedMode, setSelectedMode] = useState("inspect");
-      const [completed, setCompleted] = useState({});
-      const [paletteOpen, setPaletteOpen] = useState(false);
-      const [query, setQuery] = useState("");
+      const [active, setActive] = useState("setup");
+      const [mode, setMode] = useState("inspect");
+      const [done, setDone] = useState({});
+      const [palette, setPalette] = useState(false);
+      const [q, setQ] = useState("");
       const [toast, setToast] = useState("");
 
       const notify = (msg) => {
         setToast(msg);
-        setTimeout(() => setToast(""), 1800);
-      };
-
-      const toggleStep = (key) => {
-        setCompleted((prev) => ({ ...prev, [key]: !prev[key] }));
+        setTimeout(() => setToast(""), 1600);
       };
 
       const steps = [
-        { key: "sync", title: "1. Install Python dependencies", lang: "shell", code: "uv sync" },
-        { key: "venv", title: "2. Activate virtual environment (optional)", lang: SHELL_COMMANDS[shell].label, code: SHELL_COMMANDS[shell].activate },
-        { key: "serve", title: "3. Start the local collector (creates .replayos/token)", lang: "shell", code: SHELL_COMMANDS[shell].serve },
-        { key: "demo", title: "4. Record a demo trace in another terminal", lang: "shell", code: SHELL_COMMANDS[shell].demo },
-        { key: "inspect", title: "5. Inspect your recorded trace", lang: "shell", code: SHELL_COMMANDS[shell].inspect },
+        { k: "sync", t: "Install Python dependencies with uv", l: "shell", c: "uv sync" },
+        { k: "venv", t: "Activate virtual environment (optional)", l: SHELLS[shell].label, c: SHELLS[shell].activate },
+        { k: "serve", t: "Start the local collector (creates .replayos/token)", l: "shell", c: "uv run replayos serve" },
+        { k: "demo", t: "Record a demo run in a second terminal", l: "shell", c: "uv run python examples/demo.py" },
+        { k: "list", t: "List and inspect the recorded trace", l: "shell", c: "uv run replayos traces list\nuv run replayos traces show <trace-id>\nuv run replayos replay <trace-id> --mode inspect" },
       ];
 
-      const doneCount = steps.filter((s) => completed[s.key]).length;
-      const pct = Math.round((doneCount / steps.length) * 100);
+      const count = steps.filter((s) => done[s.k]).length;
+      const pct = Math.round((count / steps.length) * 100);
 
       useEffect(() => {
-        const onKey = (e) => {
+        const handler = (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
             e.preventDefault();
-            setPaletteOpen((v) => !v);
+            setPalette((v) => !v);
           } else if (e.key === "Escape") {
-            setPaletteOpen(false);
+            setPalette(false);
           }
         };
-        window.addEventListener("keydown", onKey);
-        return () => window.removeEventListener("keydown", onKey);
+        window.addEventListener("keydown", handler);
+        return () => window.removeEventListener("keydown", handler);
       }, []);
 
-      const jumpTo = (id) => {
-        setActiveSection(id);
-        setPaletteOpen(false);
+      const go = (id) => {
+        setActive(id);
+        setPalette(false);
         const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) el.scrollIntoView({ behavior: "smooth" });
       };
 
-      const filteredNav = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        if (!q) return SECTIONS;
-        return SECTIONS.filter((s) => s.label.toLowerCase().includes(q) || s.id.includes(q));
-      }, [query]);
+      const matches = useMemo(() => {
+        const term = q.trim().toLowerCase();
+        if (!term) return SECTIONS;
+        return SECTIONS.filter((s) => s.label.toLowerCase().includes(term) || s.num.includes(term));
+      }, [q]);
 
-      const modeObj = REPLAY_MODES.find((m) => m.id === selectedMode) || REPLAY_MODES[0];
+      const curMode = REPLAY_MODES.find((m) => m.id === mode) || REPLAY_MODES[0];
 
       return (
         <div>
-          <header className="topbar">
-            <div className="topbar-inner">
+          <header className="header">
+            <div className="header-inner">
               <div className="brand">
-                <div className="brand-icon">R</div>
+                <span className="brand-dot" />
                 <span>ReplayOS</span>
-                <span className="brand-badge">React Docs Portal</span>
+                <span className="brand-tag">Field Manual</span>
               </div>
-              <button className="search-trigger" onClick={() => setPaletteOpen(true)}>
-                <span>Search sections...</span>
-                <span className="kbd">Ctrl K</span>
-              </button>
+              <div className="header-links">
+                <a className="hdr-link" href={GITHUB_PROFILE} target="_blank" rel="noreferrer">
+                  @Parthwebde12
+                </a>
+                <a className="hdr-link" href={GITHUB_REPO} target="_blank" rel="noreferrer">
+                  GitHub Repo ↗
+                </a>
+                <button className="search-btn" onClick={() => setPalette(true)}>
+                  JUMP [Ctrl+K]
+                </button>
+              </div>
             </div>
           </header>
 
           <div className="shell">
             <aside className="sidebar">
-              <div className="nav-card">
-                <div className="nav-title">Navigation</div>
+              <div>
+                <div className="nav-label">Contents</div>
                 {SECTIONS.map((s) => (
                   <button
                     key={s.id}
-                    className={`nav-btn ${activeSection === s.id ? "active" : ""}`}
-                    onClick={() => jumpTo(s.id)}
+                    className={`nav-item ${active === s.id ? "active" : ""}`}
+                    onClick={() => go(s.id)}
                   >
-                    <span>{s.icon}</span>
                     <span>{s.label}</span>
+                    <span className="nav-idx">{s.num}</span>
                   </button>
                 ))}
               </div>
-
-              <div className="nav-card">
-                <div className="nav-title">Setup Progress</div>
-                <div className="progress-wrap">
-                  <div className="progress-meta">
-                    <span>{doneCount} of {steps.length} done</span>
-                    <span>{pct}%</span>
-                  </div>
-                  <div className="progress-track">
-                    <div className="progress-fill" style={{ width: `${pct}%` }} />
-                  </div>
+              <div className="sidebar-box">
+                <div className="progress-meta">
+                  <span>SETUP CHECKLIST</span>
+                  <span>{count}/{steps.length}</span>
+                </div>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </aside>
 
             <main>
               <div className="hero">
-                <div className="eyebrow">✦ Standalone Interactive Portal · Zero Build Step</div>
-                <h1>Understand. Debug. Replay.</h1>
-                <p>
-                  The complete local-first setup guide and interactive reference for <strong>ReplayOS</strong> —
-                  built with React as a standalone hostable site, completely separate from the Next.js trace dashboard.
-                </p>
-                <div className="cta-row">
-                  <button className="btn btn-primary" onClick={() => jumpTo("setup")}>
-                    Start Setup Checklist →
+                <div>
+                  <div className="kicker">Open-Source AI Agent Flight Recorder</div>
+                  <h1>Understand. Debug. Replay.</h1>
+                  <p>
+                    Standalone setup and reference manual for ReplayOS. Record agent runs locally,
+                    redact secrets before storage, inspect or replay safely, and diff executions —
+                    completely independent of the Next.js dashboard app.
+                  </p>
+                </div>
+                <div className="hero-actions">
+                  <button className="btn btn-primary" onClick={() => go("setup")}>
+                    <span>Start Local Setup</span><span>→</span>
                   </button>
-                  <button className="btn" onClick={() => jumpTo("hosting")}>
-                    Host This Page
-                  </button>
-                  <button className="btn" onClick={() => setPaletteOpen(true)}>
-                    Quick Jump (Ctrl+K)
-                  </button>
+                  <a className="btn" href={GITHUB_REPO} target="_blank" rel="noreferrer">
+                    <span>View Repository</span><span>↗</span>
+                  </a>
+                  <a className="btn" href={GITHUB_PROFILE} target="_blank" rel="noreferrer">
+                    <span>GitHub Profile (@Parthwebde12)</span><span>↗</span>
+                  </a>
                 </div>
               </div>
 
-              <div className="stats">
-                <div className="stat-card">
-                  <div className="stat-val" style={{ color: "var(--accent)" }}>127.0.0.1:8742</div>
-                  <div className="stat-label">Local-only collector bind</div>
+              <div className="spec-strip">
+                <div className="spec-cell">
+                  <div className="spec-key">Collector Bind</div>
+                  <div className="spec-val">127.0.0.1:8742</div>
                 </div>
-                <div className="stat-card">
-                  <div className="stat-val" style={{ color: "var(--accent-2)" }}>3 Modes</div>
-                  <div className="stat-label">inspect · mock · live</div>
+                <div className="spec-cell">
+                  <div className="spec-key">Replay Modes</div>
+                  <div className="spec-val">inspect / mock / live</div>
                 </div>
-                <div className="stat-card">
-                  <div className="stat-val" style={{ color: "var(--accent-3)" }}>Redacted</div>
-                  <div className="stat-label">SDK + Collector before write</div>
+                <div className="spec-cell">
+                  <div className="spec-key">License</div>
+                  <div className="spec-val">Apache-2.0</div>
                 </div>
-                <div className="stat-card">
-                  <div className="stat-val">Apache-2.0</div>
-                  <div className="stat-label">Open source · Zero telemetry</div>
+                <div className="spec-cell">
+                  <div className="spec-key">Hosting</div>
+                  <div className="spec-val">Zero Build Step</div>
                 </div>
               </div>
 
-              {/* Interactive Setup */}
               <section className="section" id="setup">
-                <div className="section-head">
-                  <h2>🚀 Interactive Local Setup</h2>
+                <div className="sec-head">
+                  <div className="sec-title-wrap">
+                    <span className="sec-num">01</span>
+                    <h2>Local Setup</h2>
+                  </div>
                   <div className="tabs">
-                    {Object.entries(SHELL_COMMANDS).map(([key, val]) => (
+                    {Object.entries(SHELLS).map(([k, v]) => (
                       <button
-                        key={key}
-                        className={`tab ${shell === key ? "active" : ""}`}
-                        onClick={() => setShell(key)}
+                        key={k}
+                        className={`tab ${shell === k ? "active" : ""}`}
+                        onClick={() => setShell(k)}
                       >
-                        {val.label}
+                        {v.label}
                       </button>
                     ))}
                   </div>
                 </div>
-                <p>Click each step header to track your progress as you set up ReplayOS locally.</p>
+                <p>Click any step title to mark it complete in the sidebar checklist.</p>
                 {steps.map((s) => (
-                  <div className={`step-item ${completed[s.key] ? "done" : ""}`} key={s.key}>
-                    <div className="step-header" onClick={() => toggleStep(s.key)}>
-                      <div className="check">{completed[s.key] ? "✓" : ""}</div>
-                      <div className="step-title">{s.title}</div>
+                  <div key={s.k} className={`step-row ${done[s.k] ? "done" : ""}`}>
+                    <div className="step-head" onClick={() => setDone((p) => ({ ...p, [s.k]: !p[s.k] }))}>
+                      <div className="checkbox">{done[s.k] ? "✓" : ""}</div>
+                      <div className="step-title">{s.t}</div>
                     </div>
-                    <CodeBlock title={s.lang} code={s.code} onCopy={notify} />
+                    <CodeBox label={s.l} code={s.c} onCopy={notify} />
                   </div>
                 ))}
               </section>
 
-              {/* Python SDK */}
               <section className="section" id="sdk">
-                <div className="section-head">
-                  <h2>🐍 Python SDK Quick Example</h2>
+                <div className="sec-head">
+                  <div className="sec-title-wrap">
+                    <span className="sec-num">02</span>
+                    <h2>Python SDK</h2>
+                  </div>
                 </div>
                 <p>
-                  <code className="inline">ReplayClient</code> batches events safely so tracing never crashes your agent.
+                  <code className="inline">ReplayClient</code> batches events safely so recording never crashes your agent.
                   Events are idempotent on <code className="inline">event_id</code> and ordered by monotonic <code className="inline">sequence</code>.
                 </p>
-                <CodeBlock
-                  title="python · record_agent.py"
+                <CodeBox
+                  label="python"
                   onCopy={notify}
                   code={`from pathlib import Path
 from sdk_python import ReplayClient
@@ -884,37 +831,38 @@ with ReplayClient(token=token) as client:
                 />
               </section>
 
-              {/* Interactive Replay Modes */}
               <section className="section" id="replay">
-                <div className="section-head">
-                  <h2>⏪ Replay Mode Explorer</h2>
+                <div className="sec-head">
+                  <div className="sec-title-wrap">
+                    <span className="sec-num">03</span>
+                    <h2>Replay Modes</h2>
+                  </div>
                 </div>
-                <div className="grid-3" style={{ marginBottom: 16 }}>
+                <div className="split-3">
                   {REPLAY_MODES.map((m) => (
                     <div
                       key={m.id}
-                      className={`mini-card ${selectedMode === m.id ? "selected" : ""}`}
-                      style={{ cursor: "pointer" }}
-                      onClick={() => setSelectedMode(m.id)}
+                      className={`cell ${mode === m.id ? "selected" : ""}`}
+                      onClick={() => setMode(m.id)}
                     >
-                      <div style={{ fontSize: "0.72rem", fontWeight: 700, color: m.color, marginBottom: 4 }}>
-                        {m.badge}
-                      </div>
-                      <h4><code>{m.name}</code></h4>
+                      <div className="cell-tag" style={{ color: m.color }}>{m.tag}</div>
+                      <h4>{m.id}</h4>
                       <p>{m.summary}</p>
                     </div>
                   ))}
                 </div>
-                <CodeBlock title={`cli · ${modeObj.name} mode`} code={modeObj.command} onCopy={notify} />
-                <ul style={{ margin: "6px 0 0", paddingLeft: 20, color: "var(--text-muted)", fontSize: "0.9rem" }}>
-                  {modeObj.details.map((d, i) => <li key={i} style={{ marginBottom: 4 }}>{d}</li>)}
+                <CodeBox label={`cli · ${curMode.id}`} code={curMode.cmd} onCopy={notify} />
+                <ul style={{ margin: 0, paddingLeft: 20, color: "var(--ink-muted)", fontSize: "0.9rem" }}>
+                  {curMode.notes.map((n, i) => <li key={i}>{n}</li>)}
                 </ul>
               </section>
 
-              {/* CLI */}
               <section className="section" id="cli">
-                <div className="section-head">
-                  <h2>⌨️ CLI Reference</h2>
+                <div className="sec-head">
+                  <div className="sec-title-wrap">
+                    <span className="sec-num">04</span>
+                    <h2>CLI Reference</h2>
+                  </div>
                 </div>
                 <div className="table-wrap">
                   <table>
@@ -922,10 +870,10 @@ with ReplayClient(token=token) as client:
                       <tr><th>Command</th><th>Description</th></tr>
                     </thead>
                     <tbody>
-                      {CLI_ITEMS.map(([cmd, desc]) => (
-                        <tr key={cmd}>
-                          <td><code className="inline">{cmd}</code></td>
-                          <td style={{ color: "var(--text-muted)" }}>{desc}</td>
+                      {CLI_ROWS.map(([c, d]) => (
+                        <tr key={c}>
+                          <td><code className="inline">{c}</code></td>
+                          <td style={{ color: "var(--ink-muted)" }}>{d}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -933,99 +881,69 @@ with ReplayClient(token=token) as client:
                 </div>
               </section>
 
-              {/* Architecture */}
-              <section className="section" id="architecture">
-                <div className="section-head">
-                  <h2>🧩 Architecture Flow</h2>
-                </div>
-                <p>Trace events flow strictly downward onto the shared Pydantic schema in <code className="inline">packages/core</code>.</p>
-                <div className="flow">
-                  <div className="flow-node">AI Agent</div>
-                  <span className="flow-arrow">→</span>
-                  <div className="flow-node">Python SDK (Redaction)</div>
-                  <span className="flow-arrow">→</span>
-                  <div className="flow-node">FastAPI Collector (Auth + Redaction)</div>
-                  <span className="flow-arrow">→</span>
-                  <div className="flow-node">SQLite / Storage</div>
-                  <span className="flow-arrow">→</span>
-                  <div className="flow-node">CLI · Dashboard · MCP</div>
-                </div>
-              </section>
-
-              {/* Security */}
               <section className="section" id="security">
-                <div className="section-head">
-                  <h2>🛡️ Security, Privacy & Read-Only MCP</h2>
-                </div>
-                <div className="grid-3">
-                  <div className="mini-card">
-                    <h4>Bearer Token Auth</h4>
-                    <p>Every API call requires the per-install token generated in <code className="inline">.replayos/token</code> (mode <code className="inline">0600</code>).</p>
+                <div className="sec-head">
+                  <div className="sec-title-wrap">
+                    <span className="sec-num">05</span>
+                    <h2>Security &amp; Read-Only MCP</h2>
                   </div>
-                  <div className="mini-card">
-                    <h4>Double Redaction</h4>
-                    <p>Secrets become <code className="inline">[REDACTED:&lt;type&gt;]</code> in the SDK and authoritatively again before storage.</p>
-                  </div>
-                  <div className="mini-card">
-                    <h4>Read-Only MCP</h4>
-                    <p>Run <code className="inline">uv run replayos mcp</code> for stdio JSON-RPC 2.0 access. No delete, write, or live-replay tools.</p>
-                  </div>
-                </div>
-              </section>
-
-              {/* Hosting */}
-              <section className="section" id="hosting">
-                <div className="section-head">
-                  <h2>🌐 Hosting This Standalone Page</h2>
                 </div>
                 <p>
-                  This page lives at <code className="inline">apps/setup-guide/index.html</code> and uses React directly via CDN — no build step required.
+                  ReplayOS binds to <code className="inline">127.0.0.1</code> by default, enforces a per-install
+                  bearer token (<code className="inline">.replayos/token</code>), validates Host/CORS headers, and
+                  redacts secrets in both the SDK and the collector before persistence.
                 </p>
-                <CodeBlock
-                  title="local preview"
+                <CodeBox label="start read-only mcp server" code="uv run replayos mcp" onCopy={notify} />
+              </section>
+
+              <section className="section" id="hosting">
+                <div className="sec-head">
+                  <div className="sec-title-wrap">
+                    <span className="sec-num">06</span>
+                    <h2>Hosting This Page</h2>
+                  </div>
+                </div>
+                <p>
+                  Serve <code className="inline">apps/setup-guide</code> directly on GitHub Pages, Vercel, Netlify,
+                  or Cloudflare Pages with <strong>no build command</strong>.
+                </p>
+                <CodeBox
+                  label="local preview"
                   code="python -m http.server 8080 --directory apps/setup-guide"
                   onCopy={notify}
                 />
-                <div className="grid-3">
-                  <div className="mini-card">
-                    <h4>GitHub Pages</h4>
-                    <p>Go to <strong>Settings → Pages</strong> and publish <code className="inline">apps/setup-guide</code>.</p>
-                  </div>
-                  <div className="mini-card">
-                    <h4>Vercel / Netlify</h4>
-                    <p>Set root/publish directory to <code className="inline">apps/setup-guide</code> with no build command.</p>
-                  </div>
-                  <div className="mini-card">
-                    <h4>Cloudflare Pages</h4>
-                    <p>Connect repo, set output directory to <code className="inline">apps/setup-guide</code>, and deploy.</p>
-                  </div>
-                </div>
               </section>
+
+              <footer>
+                <span>ReplayOS · apps/setup-guide/index.html</span>
+                <div className="footer-links">
+                  <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer">github.com/Parthwebde12</a>
+                  <a href={GITHUB_REPO} target="_blank" rel="noreferrer">ReplayOS Repository</a>
+                </div>
+              </footer>
             </main>
           </div>
 
-          {paletteOpen && (
-            <div className="modal-backdrop" onClick={() => setPaletteOpen(false)}>
+          {palette && (
+            <div className="modal-bg" onClick={() => setPalette(false)}>
               <div className="modal" onClick={(e) => e.stopPropagation()}>
                 <input
                   autoFocus
                   placeholder="Jump to section..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
                 />
-                <div className="modal-list">
-                  {filteredNav.map((s) => (
-                    <button key={s.id} className="modal-item" onClick={() => jumpTo(s.id)}>
-                      <span>{s.icon} {s.label}</span>
-                      <span className="kbd">#{s.id}</span>
-                    </button>
-                  ))}
-                </div>
+                {matches.map((s) => (
+                  <button key={s.id} className="modal-item" onClick={() => go(s.id)}>
+                    <span>{s.label}</span>
+                    <span className="nav-idx">{s.num}</span>
+                  </button>
+                ))}
               </div>
             </div>
           )}
 
-          {toast && <div className="toast">✓ {toast}</div>}
+          {toast && <div className="toast">{toast}</div>}
         </div>
       );
     }
