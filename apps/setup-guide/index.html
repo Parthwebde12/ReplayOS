@@ -282,24 +282,123 @@
       color: #e6e4dd;
     }
 
-    .flow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+    .arch-panel {
       border: 1px solid var(--line);
-      padding: 22px 24px;
+      background: #0a0b0c;
+    }
+    .arch-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
       background: var(--surface);
-    }
-    .flow-node {
-      border: 1px solid var(--line-strong);
-      background: var(--bg);
-      padding: 10px 14px;
       font-family: var(--mono);
-      font-size: 0.8rem;
-      font-weight: 500;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
     }
-    .flow-arrow { color: var(--amber); font-family: var(--mono); font-weight: 700; }
+    .arch-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      display: inline-block;
+      animation: liveBlink 1.1s ease-in-out infinite;
+    }
+    .live-dot.paused { background: var(--ink-dim); animation: none; }
+    @keyframes liveBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .arch-toggle {
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      cursor: pointer;
+    }
+    .arch-toggle:hover { border-color: var(--amber); color: var(--amber); }
+    .arch-stage {
+      padding: 26px 20px 18px;
+      overflow-x: auto;
+    }
+    .arch-svg {
+      width: 100%;
+      min-width: 760px;
+      height: 150px;
+      display: block;
+    }
+    .wire-dash {
+      stroke: #e5a00d;
+      stroke-width: 2;
+      stroke-dasharray: 6 10;
+      fill: none;
+      animation: dashFlow 0.9s linear infinite;
+    }
+    .wire-dash.paused { animation-play-state: paused; opacity: 0.3; }
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 32; }
+      to { stroke-dashoffset: 0; }
+    }
+    .arch-node-rect {
+      fill: #141618;
+      stroke: #3b4047;
+      stroke-width: 1.5;
+      transition: stroke 0.2s, fill 0.2s;
+      cursor: pointer;
+    }
+    .arch-node-rect.active {
+      fill: #1d1a10;
+      stroke: #e5a00d;
+      stroke-width: 2;
+    }
+    .arch-detail {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      border-top: 1px solid var(--line);
+    }
+    .arch-info {
+      padding: 14px 18px;
+      border-right: 1px solid var(--line);
+      font-size: 0.85rem;
+    }
+    .arch-info-title {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--amber);
+      margin-bottom: 4px;
+    }
+    .arch-info p { margin: 0; color: var(--ink-muted); font-size: 0.84rem; }
+    .arch-ticker {
+      padding: 12px 18px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      background: #0c0d0f;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-height: 76px;
+    }
+    .tick-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--ink-muted);
+    }
+    .tick-line.latest { color: var(--green); }
+    .star-note {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--amber);
+      margin-top: 8px;
+    }
+    .star-note a { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
 
     .cta-banner {
       padding: 40px 48px;
@@ -345,7 +444,15 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState } = React;
+    const { useState, useEffect } = React;
+
+    const ARCH_NODES = [
+      { id: 0, code: "01", title: "AI Agent", sub: "prompts & tools", x: 14, desc: "Emits model_call, tool_call, tool_result, and error events with monotonic sequence numbers.", evt: "model_call → gpt-4o" },
+      { id: 1, code: "02", title: "Python SDK", sub: "batch + redact", x: 178, desc: "Failure-safe ReplayClient batches events and performs best-effort secret redaction before sending.", evt: "redact → [REDACTED:api_key]" },
+      { id: 2, code: "03", title: "Collector", sub: "auth + validate", x: 342, desc: "FastAPI collector verifies bearer token, checks Host/CORS, enforces size limits, and re-redacts.", evt: "POST /events · 200 OK" },
+      { id: 3, code: "04", title: "SQLite", sub: "local storage", x: 506, desc: "Idempotent write on event_id into local .replayos/replayos.db. No cloud telemetry.", evt: "INSERT event_id (idempotent)" },
+      { id: 4, code: "05", title: "Consumers", sub: "CLI · UI · MCP", x: 670, desc: "Inspect, mock-replay, diff runs, or read safely via the read-only stdio MCP server.", evt: "replayos inspect / mcp read" },
+    ];
 
     const GITHUB_PROFILE = "https://github.com/Parthwebde12";
     const GITHUB_REPO = "https://github.com/Parthwebde12/ReplayOS";
@@ -373,6 +480,108 @@
         cmd: "uv run replayos replay <trace-id> --mode live --dry-run",
       },
     ];
+
+    function ArchitectureDiagram() {
+      const [playing, setPlaying] = useState(true);
+      const [activeIdx, setActiveIdx] = useState(0);
+      const [logs, setLogs] = useState([
+        { seq: "0001", stage: "AI Agent", msg: "model_call → gpt-4o" },
+      ]);
+
+      useEffect(() => {
+        if (!playing) return;
+        const timer = setInterval(() => {
+          setActiveIdx((prev) => {
+            const next = (prev + 1) % ARCH_NODES.length;
+            const node = ARCH_NODES[next];
+            setLogs((old) => [
+              { seq: String(Math.floor(Date.now() / 100) % 9999).padStart(4, "0"), stage: node.title, msg: node.evt },
+              ...old.slice(0, 2),
+            ]);
+            return next;
+          });
+        }, 1200);
+        return () => clearInterval(timer);
+      }, [playing]);
+
+      const curNode = ARCH_NODES[activeIdx];
+
+      return (
+        <div className="arch-panel">
+          <div className="arch-toolbar">
+            <div className="arch-status">
+              <span className={`live-dot ${playing ? "" : "paused"}`} />
+              <span>{playing ? "LIVE TRACE STREAM" : "STREAM PAUSED"}</span>
+            </div>
+            <button className="arch-toggle" onClick={() => setPlaying((p) => !p)}>
+              {playing ? "PAUSE" : "RESUME"}
+            </button>
+          </div>
+          <div className="arch-stage">
+            <svg className="arch-svg" viewBox="0 0 820 150" aria-label="Animated ReplayOS architecture diagram">
+              {ARCH_NODES.slice(0, -1).map((n, i) => {
+                const x1 = n.x + 132;
+                const x2 = ARCH_NODES[i + 1].x;
+                return (
+                  <g key={`wire-${i}`}>
+                    <line x1={x1} y1="75" x2={x2} y2="75" stroke="#272a2e" strokeWidth="2" />
+                    <line x1={x1} y1="75" x2={x2} y2="75" className={`wire-dash ${playing ? "" : "paused"}`} />
+                    {playing && (
+                      <circle r="3.5" fill="#e5a00d">
+                        <animateMotion
+                          dur="1.2s"
+                          begin={`${i * 0.25}s`}
+                          repeatCount="indefinite"
+                          path={`M${x1},75 L${x2},75`}
+                        />
+                      </circle>
+                    )}
+                  </g>
+                );
+              })}
+
+              {ARCH_NODES.map((n, i) => {
+                const isAct = i === activeIdx;
+                return (
+                  <g key={n.id} onClick={() => setActiveIdx(i)}>
+                    <rect
+                      x={n.x}
+                      y="38"
+                      width="132"
+                      height="74"
+                      className={`arch-node-rect ${isAct ? "active" : ""}`}
+                    />
+                    <text x={n.x + 14} y="60" fill={isAct ? "#e5a00d" : "#6c6b65"} fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                      {n.code}
+                    </text>
+                    <text x={n.x + 14} y="80" fill="#f1efe9" fontSize="13" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif">
+                      {n.title}
+                    </text>
+                    <text x={n.x + 14} y="98" fill="#9a988f" fontSize="10" fontFamily="IBM Plex Mono, monospace">
+                      {n.sub}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+          <div className="arch-detail">
+            <div className="arch-info">
+              <div className="arch-info-title">{curNode.code} · {curNode.title}</div>
+              <p>{curNode.desc}</p>
+            </div>
+            <div className="arch-ticker" aria-live="polite">
+              {logs.map((l, idx) => (
+                <div key={`${l.seq}-${idx}`} className={`tick-line ${idx === 0 ? "latest" : ""}`}>
+                  <span>[{l.seq}] {l.stage}</span>
+                  <span>{l.msg}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
 
     function App() {
       const [mode, setMode] = useState("inspect");
@@ -509,23 +718,16 @@
                 <span className="sec-num">03</span>
                 <h2>Architecture</h2>
               </div>
-              <div className="flow">
-                <div className="flow-node">AI Agent</div>
-                <span className="flow-arrow">→</span>
-                <div className="flow-node">Python SDK (Redaction)</div>
-                <span className="flow-arrow">→</span>
-                <div className="flow-node">FastAPI Collector</div>
-                <span className="flow-arrow">→</span>
-                <div className="flow-node">SQLite Storage</div>
-                <span className="flow-arrow">→</span>
-                <div className="flow-node">CLI · Dashboard · MCP</div>
-              </div>
+              <ArchitectureDiagram />
             </section>
 
             <div className="cta-banner">
               <div>
                 <h3>Ready to record your first trace?</h3>
                 <p>Follow the interactive checklist, Python SDK snippet, and full CLI reference.</p>
+                <div className="star-note">
+                  Don't forget to star the repo on <a href={GITHUB_REPO} target="_blank" rel="noreferrer">GitHub ↗</a>
+                </div>
               </div>
               <a className="btn btn-primary" href="setup.html">
                 <span>Open Setup &amp; Reference</span><span>→</span>
