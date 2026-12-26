@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 180" width="880" height="180" role="img" aria-label="ReplayOS animated trace flow">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="880" height="180" rx="16" fill="url(#bg)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Subtle header bar -->
+  <circle cx="26" cy="24" r="5" fill="#ef4444">
+    <animate attributeName="opacity" values="1;0.35;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="40" y="28" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" fill="#94a3b8" letter-spacing="0.8">REC · LOCAL-FIRST TRACE PIPELINE</text>
+  <text x="854" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#34d399">127.0.0.1:8742</text>
+
+  <!-- Connector track -->
+  <line x1="120" y1="98" x2="760" y2="98" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+  <line x1="120" y1="98" x2="760" y2="98" stroke="url(#lineGrad)" stroke-width="2" stroke-dasharray="6 8" opacity="0.7">
+    <animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.2s" repeatCount="indefinite"/>
+  </line>
+
+  <!-- Moving packet pulse 1 -->
+  <circle cx="120" cy="98" r="5" fill="#38bdf8" filter="url(#glow)">
+    <animate attributeName="cx" values="120;760" dur="2.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;1;0" keyTimes="0;0.1;0.5;0.9;1" dur="2.8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Moving packet pulse 2 -->
+  <circle cx="120" cy="98" r="5" fill="#34d399" filter="url(#glow)">
+    <animate attributeName="cx" values="120;760" dur="2.8s" begin="1.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;1;1;1;0" keyTimes="0;0.1;0.5;0.9;1" dur="2.8s" begin="1.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Node 1: AI Agent -->
+  <g transform="translate(46, 62)">
+    <rect width="128" height="72" rx="12" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="64" y="30" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">AI Agent</text>
+    <text x="64" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#38bdf8">prompt + tools</text>
+  </g>
+
+  <!-- Node 2: Redactor -->
+  <g transform="translate(262, 62)">
+    <rect width="144" height="72" rx="12" fill="#111827" stroke="#818cf8" stroke-width="1.5"/>
+    <text x="72" y="30" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Redactor</text>
+    <text x="72" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#f59e0b">[REDACTED:key]</text>
+  </g>
+
+  <!-- Node 3: Collector -->
+  <g transform="translate(494, 62)">
+    <rect width="136" height="72" rx="12" fill="#111827" stroke="#6366f1" stroke-width="1.5"/>
+    <text x="68" y="30" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Collector</text>
+    <text x="68" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#94a3b8">SQLite + API</text>
+  </g>
+
+  <!-- Node 4: Replay / Diff -->
+  <g transform="translate(706, 62)">
+    <rect width="128" height="72" rx="12" fill="#111827" stroke="#34d399" stroke-width="1.5"/>
+    <text x="64" y="30" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="14" font-weight="700" fill="#f8fafc">Replay</text>
+    <text x="64" y="50" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#34d399">inspect · diff</text>
+  </g>
+
+  <!-- Footer caption -->
+  <text x="440" y="160" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#64748b">
+    No cloud · No telemetry · Idempotent ingestion · Safe replay
+  </text>
+</svg>
