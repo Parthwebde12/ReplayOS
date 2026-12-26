@@ -36,11 +36,8 @@ ReplayOS is a **local-first flight recorder for AI agents**. Your agent streams 
 
 ## Live Demo & Recording
 
-<!-- To play inline on GitHub, replace "docs/demo.mp4" with your GitHub user-attachments URL -->
 <p align="center">
-  <video src="docs/demo.mp4" controls muted playsinline width="640">
-    <a href="docs/demo.mp4">Watch the ReplayOS demo video</a>
-  </video>
+  <img src="docs/demo.gif" alt="ReplayOS demo" width="760" />
 </p>
 
 ## Why ReplayOS?

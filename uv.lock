@@ -13,6 +13,7 @@ members = [
     "replayos-collector",
     "replayos-compare",
     "replayos-core",
+    "replayos-mcp",
     "replayos-replay",
     "replayos-sdk",
     "replayos-storage",
@@ -812,6 +813,7 @@ dependencies = [
     { name = "replayos-collector" },
     { name = "replayos-compare" },
     { name = "replayos-core" },
+    { name = "replayos-mcp" },
     { name = "replayos-replay" },
     { name = "replayos-sdk" },
     { name = "replayos-storage" },
@@ -831,6 +833,7 @@ requires-dist = [
     { name = "replayos-collector", editable = "packages/collector" },
     { name = "replayos-compare", editable = "packages/compare" },
     { name = "replayos-core", editable = "packages/core" },
+    { name = "replayos-mcp", editable = "packages/mcp-server" },
     { name = "replayos-replay", editable = "packages/replay" },
     { name = "replayos-sdk", editable = "packages/sdk-python" },
     { name = "replayos-storage", editable = "packages/storage" },
@@ -903,6 +906,23 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = ">=2.9.0,<3.0" }]
+
+[[package]]
+name = "replayos-mcp"
+version = "0.1.0"
+source = { editable = "packages/mcp-server" }
+dependencies = [
+    { name = "replayos-compare" },
+    { name = "replayos-core" },
+    { name = "replayos-storage" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "replayos-compare", editable = "packages/compare" },
+    { name = "replayos-core", editable = "packages/core" },
+    { name = "replayos-storage", editable = "packages/storage" },
+]
 
 [[package]]
 name = "replayos-replay"
