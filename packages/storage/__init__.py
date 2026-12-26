@@ -11,8 +11,8 @@ from storage.models import Base, EventRow, TraceRow
 from storage.repository import StorageRepository
 
 __all__ = [
-    "Base",
     "DEFAULT_DB_PATH",
+    "Base",
     "EventRow",
     "StorageRepository",
     "TraceRow",

@@ -30,10 +30,10 @@ from core.trace import Trace, TraceStatus, migrate_trace_data
 
 __all__ = [
     "CURRENT_SCHEMA_VERSION",
-    "CustomPattern",
     "DEFAULT_DENY_PATTERNS",
     "DEFAULT_MAX_EVENT_BYTES",
     "DEFAULT_MAX_TRACE_BYTES",
+    "CustomPattern",
     "ErrorPayload",
     "Event",
     "EventPayload",
