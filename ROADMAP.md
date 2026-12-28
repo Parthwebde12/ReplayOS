@@ -37,7 +37,7 @@ See `AGENTS.md` for conventions and `README.md` for the quickstart.
 ## Current Focus — Dashboard Upgrades (M9)
 
 - [x] **M9a Collector compare endpoint**: `GET /v1/compare?left=<id>&right=<id>` returning `compare_traces` blocks/diffs + tests.
-- [ ] **M9b Loop detection & file-diff viewer**: flag repeated `(tool_name, args)` loops (3+) in timeline and render git diffs safely in `apps/dashboard`.
+- [x] **M9b Loop detection & file-diff viewer**: flag repeated `(tool_name, args)` loops (3+) in timeline and render git diffs safely in `apps/dashboard`.
 - [x] **M9c Run comparison UI**: side-by-side trace comparison tab in `apps/dashboard` wired to `/v1/compare`.
 
 ---
