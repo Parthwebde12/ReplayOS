@@ -18,24 +18,67 @@ function summarizeEvent(ev: EventItem): string {
   return "";
 }
 
-function detectLoopSequences(events: EventItem[]): Set<number> {
-  const loopSeqs = new Set<number>();
+function canonicalize(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalize).join(",")}]`;
+  const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+    a.localeCompare(b),
+  );
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalize(v)}`).join(",")}}`;
+}
+
+interface LoopInfo {
+  sequences: Set<number>;
+  groups: { toolName: string; count: number; startSeq: number }[];
+}
+
+function detectLoops(events: EventItem[]): LoopInfo {
+  const sequences = new Set<number>();
+  const groups: { toolName: string; count: number; startSeq: number }[] = [];
   const toolEvents = events.filter((e) => e.event_type === "tool_call");
   let i = 0;
   while (i < toolEvents.length) {
-    const key = `${String(toolEvents[i].payload.tool_name ?? "")}:${JSON.stringify(toolEvents[i].payload.arguments ?? {})}`;
+    const toolName = String(toolEvents[i].payload.tool_name ?? "unknown");
+    const key = `${toolName}:${canonicalize(toolEvents[i].payload.arguments ?? {})}`;
     let j = i + 1;
     while (j < toolEvents.length) {
-      const nextKey = `${String(toolEvents[j].payload.tool_name ?? "")}:${JSON.stringify(toolEvents[j].payload.arguments ?? {})}`;
+      const nextName = String(toolEvents[j].payload.tool_name ?? "unknown");
+      const nextKey = `${nextName}:${canonicalize(toolEvents[j].payload.arguments ?? {})}`;
       if (nextKey !== key) break;
       j += 1;
     }
     if (j - i >= 3) {
-      for (let k = i; k < j; k += 1) loopSeqs.add(toolEvents[k].sequence);
+      for (let k = i; k < j; k += 1) sequences.add(toolEvents[k].sequence);
+      groups.push({ toolName, count: j - i, startSeq: toolEvents[i].sequence });
     }
     i = j;
   }
-  return loopSeqs;
+  return { sequences, groups };
+}
+
+function DiffLineView({ diff }: { diff: string }) {
+  const lines = diff.split(/\r?\n/);
+  return (
+    <div className="rounded border border-zinc-200 bg-zinc-50 text-xs font-mono overflow-x-auto py-1">
+      {lines.map((line, idx) => {
+        let cls = "text-zinc-800";
+        if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("diff --git")) {
+          cls = "text-zinc-600 font-semibold bg-zinc-100";
+        } else if (line.startsWith("@@")) {
+          cls = "text-blue-700 bg-blue-50";
+        } else if (line.startsWith("+")) {
+          cls = "text-emerald-800 bg-emerald-50";
+        } else if (line.startsWith("-")) {
+          cls = "text-red-800 bg-red-50";
+        }
+        return (
+          <div key={idx} className={`px-3 whitespace-pre ${cls}`}>
+            {line || " "}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function DashboardPage() {
@@ -128,10 +171,11 @@ export default function DashboardPage() {
   const activeEvent: EventItem | undefined =
     selectedTrace?.events.find((ev) => ev.sequence === selectedSeq) ?? selectedTrace?.events[0];
 
-  const loopSeqs = useMemo(
-    () => (selectedTrace ? detectLoopSequences(selectedTrace.events) : new Set<number>()),
+  const loopInfo = useMemo(
+    () => (selectedTrace ? detectLoops(selectedTrace.events) : { sequences: new Set<number>(), groups: [] }),
     [selectedTrace],
   );
+  const loopSeqs = loopInfo.sequences;
 
   const activeDiff =
     activeEvent && typeof activeEvent.metadata.git_diff === "string"
@@ -354,6 +398,17 @@ export default function DashboardPage() {
                   </div>
                 )}
 
+                {loopInfo.groups.length > 0 && (
+                  <div className="p-2.5 rounded border border-amber-300 bg-amber-50 text-xs text-amber-900 space-y-0.5">
+                    {loopInfo.groups.map((g) => (
+                      <div key={g.startSeq}>
+                        Loop detected: <span className="font-mono font-medium">{g.toolName}()</span>{" "}
+                        repeated {g.count}× starting at <span className="font-mono">#{g.startSeq}</span>.
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 <div className="space-y-1.5">
                   {selectedTrace.events.map((ev) => {
                     const summary = summarizeEvent(ev);
@@ -420,11 +475,17 @@ export default function DashboardPage() {
                         Git diff
                       </button>
                     </div>
-                    <pre className="p-3 rounded border border-zinc-200 bg-zinc-50 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-words">
-                      {inspectorTab === "payload"
-                        ? JSON.stringify(activeEvent, null, 2)
-                        : (activeDiff ?? "No git diff attached to this event.")}
-                    </pre>
+                    {inspectorTab === "payload" ? (
+                      <pre className="p-3 rounded border border-zinc-200 bg-zinc-50 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-words">
+                        {JSON.stringify(activeEvent, null, 2)}
+                      </pre>
+                    ) : activeDiff ? (
+                      <DiffLineView diff={activeDiff} />
+                    ) : (
+                      <pre className="p-3 rounded border border-zinc-200 bg-zinc-50 text-xs font-mono">
+                        No git diff attached to this event.
+                      </pre>
+                    )}
                   </div>
                 )}
               </>
