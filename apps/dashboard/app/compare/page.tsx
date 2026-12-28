@@ -19,6 +19,7 @@ export default function ComparePage() {
   const [result, setResult] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const loadList = useCallback(async (authToken: string) => {
     if (!authToken) return;
@@ -40,6 +41,24 @@ export default function ComparePage() {
       void loadList(saved);
     }
   }, [loadList]);
+
+  const handleSwap = () => {
+    setLeftId(rightId);
+    setRightId(leftId);
+    setResult(null);
+    setCopied(false);
+  };
+
+  const handleCopyJson = async () => {
+    if (!result) return;
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(result, null, 2));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1500);
+    } catch {
+      setError("Failed to copy comparison JSON to clipboard.");
+    }
+  };
 
   const handleCompare = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,6 +151,14 @@ export default function ComparePage() {
               </select>
             </div>
             <button
+              type="button"
+              onClick={handleSwap}
+              disabled={traces.length < 2}
+              className="px-3 py-1.5 text-xs font-medium rounded border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Swap
+            </button>
+            <button
               type="submit"
               disabled={loading || traces.length === 0}
               className="px-3 py-1.5 text-xs font-medium rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
@@ -142,13 +169,22 @@ export default function ComparePage() {
 
           {result && (
             <div className="border border-zinc-200 rounded-md bg-white p-4 space-y-3">
-              <div className="flex items-center justify-between text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-medium">
                   {result.left_trace_id} vs {result.right_trace_id}
                 </span>
-                <span className={result.has_differences ? "text-red-600" : "text-emerald-700"}>
-                  {result.has_differences ? "Differences found" : "Identical tool calls"}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className={result.has_differences ? "text-red-600" : "text-emerald-700"}>
+                    {result.has_differences ? "Differences found" : "Identical tool calls"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyJson()}
+                    className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50"
+                  >
+                    {copied ? "Copied" : "Copy JSON"}
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">
